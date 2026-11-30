@@ -4,16 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>HaiMIGOSz — Sistem Pemesanan & Manajemen Kuliner</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-    <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Chart.js untuk Statistik -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- html2pdf.js untuk Buat File PDF Order/Invoice & Laporan -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Google Identity Services (OAuth 2.0 Login Google Drive & Sheets) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <script>
         tailwind.config = {
@@ -25,16 +22,9 @@
                     },
                     colors: {
                         brand: {
-                            50: '#fff7ed',
-                            100: '#ffedd5',
-                            200: '#fed7aa',
-                            300: '#fdba74',
-                            400: '#fb923c',
-                            500: '#f97316',
-                            600: '#ea580c',
-                            700: '#c2410c',
-                            800: '#9a3412',
-                            900: '#7c2d12',
+                            50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 300: '#fdba74',
+                            400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c',
+                            800: '#9a3412', 900: '#7c2d12',
                         }
                     }
                 }
@@ -42,69 +32,29 @@
         };
     </script>
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
-            -webkit-tap-highlight-color: transparent;
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         @media print {
-            body * {
-                visibility: hidden;
-            }
-            #print-area, #print-area * {
-                visibility: visible;
-            }
-            #print-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                margin: 0;
-                padding: 0;
-                background: white;
-            }
-            .no-print {
-                display: none !important;
-            }
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; background: white; }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
-    <!-- ==================== NOTIFIKASI TOAST ==================== -->
-    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs sm:max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <!-- NOTIFIKASI TOAST -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 max-w-xs sm:max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- ==================== MODAL DIALOG KUSTOM ==================== -->
-    <div id="custom-dialog" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <!-- MODAL DIALOG KUSTOM -->
+    <div id="custom-dialog" class="fixed inset-0 z-[115] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in border border-slate-100">
             <div class="flex items-start gap-4">
                 <div id="dialog-icon" class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0 text-xl">
@@ -122,8 +72,8 @@
         </div>
     </div>
 
-    <!-- ==================== POP-UP SETUP GOOGLE SPREADSHEET & GOOGLE DRIVE ==================== -->
-    <div id="gsheet-drive-popup-modal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <!-- ==================== POP-UP OTOMATIS: SAMBUNGKAN GOOGLE SPREADSHEET & DRIVE ==================== -->
+    <div id="gsheet-drive-popup-modal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl my-auto fade-in border border-slate-200 space-y-5">
             <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
                 <div class="flex items-center gap-3">
@@ -131,49 +81,2116 @@
                         <i class="fa-brands fa-google-drive"></i>
                     </div>
                     <div>
-                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold uppercase tracking-wider">Wizard Integrasi Cloud</span>
-                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Hubungkan Google Spreadsheet &amp; Google Drive</h3>
-                        <p class="text-xs text-slate-500">Login akun Google, buat file spreadsheet beserta kolomnya, dan rekonsiliasi gambar &amp; video ke Google Drive.</p>
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wider">Database Belum Tersambung</span>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Hubungkan Google Spreadsheet & Google Drive</h3>
+                        <p class="text-xs text-slate-500">Login Google Drive, buat file Spreadsheet beserta seluruh kolomnya, dan sinkronkan folder gambar menu & video promo.</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeGsheetDrivePopup()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                <button type="button" onclick="closeGsheetDrivePopup()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Tutup sementara">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
-            <!-- Form Login & Konfigurasi Google -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Akun Google / Email Login *</label>
-                    <input type="email" id="popup-gsheet-email" placeholder="owner.haimigosz@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600">
+            <!-- Langkah 1: Login Google Drive -->
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs font-extrabold text-emerald-950 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[11px]">1</span>
+                        <span>Autentikasi Akun Google Drive</span>
+                    </div>
+                    <span id="google-auth-badge" class="px-2.5 py-1 rounded-full bg-white text-slate-600 border border-slate-200 text-[11px] font-bold">
+                        Belum Login Google
+                    </span>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Password / App Token Akun Google *</label>
-                    <input type="password" id="popup-gsheet-pass" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Email Akun Google Drive *</label>
+                        <input type="email" id="popup-gsheet-email" placeholder="owner.haimigosz@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Google OAuth Client ID (Opsional untuk Direct API)</label>
+                        <input type="text" id="popup-google-client-id" placeholder="xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:border-emerald-600">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Folder Utama Google Drive</label>
-                    <input type="text" id="popup-gsheet-folder" value="HaiMIGOSz_Database" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">URL Google Apps Script Web App (Live Sync)</label>
-                    <input type="url" id="popup-gsheet-webhook" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="triggerGoogleDriveLogin()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs flex items-center gap-2 shadow-sm transition">
+                        <i class="fa-brands fa-google text-rose-500"></i>
+                        <span>Login dengan Google Drive</span>
+                    </button>
+                    <span class="text-[11px] text-slate-600">Mendukung <b>Google OAuth Direct Drive API</b> maupun <b>Apps Script Web App</b>.</span>
                 </div>
             </div>
 
-            <!-- Pratinjau Struktur File Spreadsheet & Kolom -->
+            <!-- Langkah 2: Konfigurasi Folder Drive & Web App -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Folder Utama di Google Drive</label>
+                    <input type="text" id="popup-gsheet-folder" value="HaiMIGOSz_Database" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50">
+                    <p class="text-[10px] text-slate-500 mt-1">Otomatis membuat subfolder <code>Menu_Images</code> & <code>Promo_Videos</code>.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">URL Google Apps Script Web App (Direkomendasikan)</label>
+                    <input type="url" id="popup-gsheet-webhook" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono">
+                    <p class="text-[10px] text-slate-500 mt-1">Mengizinkan pembuatan file & sinkronisasi tanpa login ulang tiap sesi.</p>
+                </div>
+            </div>
+
+            <!-- Pratinjau Struktur File Spreadsheet & Seluruh Kolom -->
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-slate-800"><i class="fa-solid fa-table-columns text-emerald-600 mr-1.5"></i>File Spreadsheet &amp; Kolom yang Akan Dibuat</span>
+                    <span class="text-xs font-extrabold text-slate-800"><i class="fa-solid fa-table-columns text-emerald-600 mr-1.5"></i>Skema Spreadsheet & Kolom Otomatis (5 Sheet Lengkap)</span>
                     <span class="text-[11px] font-mono text-slate-500">HaiMIGOSz_Master_DB</span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-mono">
                     <div class="p-2.5 rounded-xl bg-white border border-slate-200">
-                        <div class="font-bold text-slate-900 mb-0.5">1. Sheet: Orders</div>
+                        <div class="font-bold text-slate-900 mb-0.5">1. Sheet: Orders (16 Kolom)</div>
                         <div class="text-slate-600 break-words">invoice_id, date, customer_name, customer_phone, delivery_method, address, order_type, po_schedule, payment_method, payment_status, order_status, note, items_json, total, cashier, synced_at</div>
                     </div>
                     <div class="p-2.5 rounded-xl bg-white border border-slate-200">
-                        <div class="font-bold text-slate-900 mb-0.5">2. Sheet: Menus</div>
+                        <div class="font-bold text-slate-900 mb-0.5">2. Sheet: Menus (10 Kolom)</div>
                         <div class="text-slate-600 break-words">menu_id, name, category, price, status, visible, image_drive_id, image_url, desc, updated_at</div>
                     </div>
-                    <div class="p-2.5 rounded-xl bg-
+                    <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                        <div class="font-bold text-slate-900 mb-0.5">3. Sheet: Promo_Videos (8 Kolom)</div>
+                        <div class="text-slate-600 break-words">video_id, title, subtitle, video_drive_id, video_url, active, order_index, updated_at</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                        <div class="font-bold text-slate-900 mb-0.5">4. Media_Assets & 5. Staff_Settings</div>
+                        <div class="text-slate-600 break-words">asset_id, kind, ref_id, title, drive_file_id, drive_url, website_url, mime_type, sync_status, updated_at | record_type, key_or_id, name, username, password, active, value_json, updated_at</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Proses -->
+            <div id="popup-gsheet-progress" class="hidden p-4 rounded-2xl bg-slate-900 text-slate-200 font-mono text-xs space-y-2">
+                <div class="flex items-center justify-between text-emerald-400 font-bold">
+                    <span><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Membuat File Spreadsheet & Sinkronisasi Google Drive...</span>
+                    <span id="popup-gsheet-pct">0%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="popup-gsheet-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div id="popup-gsheet-logs" class="space-y-1 text-[11px] text-slate-300 pt-1 max-h-40 overflow-y-auto"></div>
+            </div>
+
+            <!-- Status Selesai -->
+            <div id="popup-gsheet-done-warning" class="hidden p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 space-y-3">
+                <div class="flex items-start gap-3">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-xl mt-0.5 shrink-0"></i>
+                    <div class="text-xs text-emerald-950 space-y-1">
+                        <div class="font-extrabold text-sm text-emerald-900">DATABASE SPREADSHEET & GOOGLE DRIVE TERSAMBUNG!</div>
+                        <p id="popup-gsheet-summary-text">Seluruh sheet beserta kolomnya telah dibuat dan folder gambar menu & video promo telah disinkronkan ke Google Drive.</p>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="confirmAndContinueGsheetPopup()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-2 transition">
+                        <span>Lanjut ke Aplikasi</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div id="popup-gsheet-actions" class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeGsheetDrivePopup()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">Lewati Sementara (Mode Lokal)</button>
+                <button type="button" id="btn-run-popup-gsheet-setup" onclick="runPopupGsheetAndDriveSetup()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center gap-2 transition">
+                    <i class="fa-brands fa-google-drive"></i>
+                    <span>Buat File Spreadsheet & Sinkronkan Drive Sekarang</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AREA CETAK TERSEMBUNYI -->
+    <div id="print-wrapper" class="hidden"><div id="print-area" class="bg-white text-black p-4 mx-auto"></div></div>
+
+    <!-- ==================== VIEW 1: CUSTOMER STOREFRONT ==================== -->
+    <div id="customer-view" class="flex-1 flex flex-col pb-24 md:pb-12">
+        <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                <div id="secret-logo-trigger" class="flex items-center gap-2.5 cursor-pointer active:scale-95 transition select-none" title="HaiMIGOSz Kuliner (Klik 5x untuk Portal Admin)">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-red-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md shadow-brand-500/25">H</div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-xl tracking-tight text-slate-900">HaiMIGOSz</span>
+                            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-brand-100 text-brand-700 rounded-md">Kitchen</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-none hidden sm:block">Pesan Makanan Lezat & Pre-Order</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+                    <button type="button" onclick="setOrderType('Biasa')" id="btn-mode-biasa" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-brand-600 shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-amber-500"></i>
+                        <span>Order Biasa</span>
+                    </button>
+                    <button type="button" onclick="setOrderType('PO')" id="btn-mode-po" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+                        <i class="fa-regular fa-calendar-check text-indigo-500"></i>
+                        <span>Pre-Order (PO)</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Indikator Status Cloud Google Drive / Spreadsheet -->
+                    <button type="button" onclick="openGsheetDrivePopup()" id="header-cloud-status-btn" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition" title="Status Koneksi Google Spreadsheet & Drive">
+                        <i class="fa-brands fa-google-drive"></i>
+                        <span class="hidden sm:inline" id="header-cloud-status-text">Sambungkan Drive</span>
+                    </button>
+                    <button type="button" onclick="openCustomerHistoryModal()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition relative" title="Pesanan Saya">
+                        <i class="fa-solid fa-receipt text-base"></i>
+                        <span id="customer-order-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+                    </button>
+                    <button type="button" onclick="toggleCartDrawer(true)" class="hidden md:flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-md shadow-brand-600/20 transition">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        <span>Keranjang</span>
+                        <span id="desktop-cart-count" class="px-2 py-0.5 text-xs bg-white text-brand-700 rounded-full font-extrabold">0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- HERO & VIDEO PROMO -->
+        <section class="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-5 pb-3">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-800 to-brand-950 text-white rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden shadow-xl">
+                    <div class="absolute -right-10 -top-10 w-44 h-44 bg-brand-500/20 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-xs font-semibold text-brand-300 mb-3">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Buka • Siap Antar & Ambil di Tempat</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+                            Nikmati Sajian Spesial <span class="text-brand-400">HaiMIGOSz</span> Setiap Hari!
+                        </h1>
+                        <p class="text-slate-300 text-xs sm:text-sm mt-2.5 leading-relaxed">
+                            Pesan langsung untuk pengiriman cepat (<b>Order Biasa</b>) atau jadwalkan acara spesialmu dengan fitur <b>Pre-Order (PO)</b>. Bayar mudah via <b>QRIS</b> atau <b>Tunai</b>.
+                        </p>
+                    </div>
+                    <div class="relative z-10 mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 text-xs text-slate-300">
+                            <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i>
+                            <div>
+                                <div class="text-[10px] text-slate-400 uppercase font-semibold">Order Cepat WA</div>
+                                <div id="hero-wa-display" class="font-mono font-bold text-white">085843810105</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold flex items-center gap-1"><i class="fa-solid fa-qrcode text-brand-400"></i> QRIS Ready</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold flex items-center gap-1"><i class="fa-solid fa-money-bill-wave text-emerald-400"></i> Tunai</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="promo-video-section" class="lg:col-span-7 bg-slate-900 rounded-3xl overflow-hidden shadow-xl relative group min-h-[220px] sm:min-h-[260px] flex flex-col justify-between border border-slate-200">
+                    <div id="promo-video-container" class="absolute inset-0 w-full h-full bg-slate-950"></div>
+                    <div class="relative z-10 p-4 sm:p-5 bg-gradient-to-b from-black/75 via-black/15 to-black/85 h-full flex flex-col justify-between pointer-events-none">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full bg-brand-600/90 backdrop-blur-md text-white text-[11px] font-bold uppercase tracking-wider shadow">
+                                <i class="fa-solid fa-fire mr-1"></i> Promo Spesial HaiMIGOSz
+                            </span>
+                            <div class="flex items-center gap-1.5 pointer-events-auto">
+                                <div id="promo-video-switcher" class="flex items-center gap-1"></div>
+                                <button id="btn-toggle-mute" onclick="togglePromoVideoMute()" class="w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white backdrop-blur-md flex items-center justify-center transition border border-white/20" title="Suara Video">
+                                    <i id="promo-mute-icon" class="fa-solid fa-volume-xmark text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <h2 id="promo-video-title" class="text-white font-bold text-base sm:text-lg drop-shadow">Paket Hemat Makan Siang & Catering Pre-Order HaiMIGOSz!</h2>
+                            <p id="promo-video-subtitle" class="text-slate-200 text-xs mt-0.5 drop-shadow">Diskon spesial pemesanan via aplikasi & pembayaran QRIS instan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FILTER & KATALOG MENU -->
+        <section class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+                <div class="relative w-full sm:w-72">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="menu-search" oninput="renderCustomerMenu()" placeholder="Cari menu favorit..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition">
+                </div>
+            </div>
+
+            <div id="po-info-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0"><i class="fa-regular fa-calendar-check"></i></div>
+                    <div>
+                        <p class="text-xs sm:text-sm font-bold text-indigo-950">Mode Pre-Order (PO) Aktif</p>
+                        <p class="text-xs text-indigo-700">Anda dapat memilih tanggal & jam pengiriman/pengambilan saat checkout.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="setOrderType('Biasa')" class="text-xs font-bold text-indigo-700 hover:underline shrink-0">Ganti Biasa</button>
+            </div>
+
+            <div id="customer-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 mt-5"></div>
+        </section>
+
+        <footer class="mt-auto max-w-7xl mx-auto w-full px-4 sm:px-6 pt-8 pb-4 text-center text-xs text-slate-400">
+            <p>© <span id="year-now"></span> <span class="font-semibold text-slate-500">HaiMIGOSz Culinary</span>. Terintegrasi Google Drive & Spreadsheet.</p>
+        </footer>
+
+        <div id="mobile-cart-bar" class="md:hidden fixed bottom-4 inset-x-4 z-40 transition-all duration-300 transform translate-y-24 opacity-0 pointer-events-none">
+            <button type="button" onclick="toggleCartDrawer(true)" class="w-full bg-slate-900 text-white p-3.5 rounded-2xl shadow-2xl shadow-slate-900/40 flex items-center justify-between border border-slate-700/80 active:scale-[0.98] transition">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center font-extrabold text-sm" id="mobile-cart-count">0</div>
+                    <div class="text-left">
+                        <div class="text-[11px] text-slate-300 font-medium">Total Pesanan (<span id="mobile-cart-type">Biasa</span>)</div>
+                        <div class="text-base font-extrabold text-white" id="mobile-cart-total">Rp 0</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-brand-600 px-4 py-2 rounded-xl font-bold text-sm">
+                    <span>Checkout</span><i class="fa-solid fa-arrow-right"></i>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- DRAWER KERANJANG & CHECKOUT -->
+    <div id="cart-drawer-backdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-lg bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-white">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center"><i class="fa-solid fa-bag-shopping"></i></div>
+                <div>
+                    <h2 class="font-extrabold text-lg text-slate-900">Keranjang & Checkout</h2>
+                    <p class="text-xs text-slate-500">Lengkapi detail pesanan Anda</p>
+                </div>
+            </div>
+            <button type="button" onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-5 space-y-5">
+            <div>
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Item Dipilih</h3>
+                    <button type="button" onclick="clearCart()" class="text-xs font-semibold text-rose-600 hover:underline">Kosongkan</button>
+                </div>
+                <div id="cart-items-list" class="space-y-3"></div>
+            </div>
+
+            <div id="checkout-form-section" class="space-y-4 pt-4 border-t border-slate-200">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Detail Pemesanan</h3>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="setOrderType('Biasa')" id="checkout-type-biasa" class="p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left transition">
+                        <div class="flex items-center justify-between"><span class="font-bold text-sm text-brand-700">Order Biasa</span><i class="fa-solid fa-bolt text-brand-600"></i></div>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Langsung diproses hari ini</p>
+                    </button>
+                    <button type="button" onclick="setOrderType('PO')" id="checkout-type-po" class="p-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-left transition">
+                        <div class="flex items-center justify-between"><span class="font-bold text-sm text-slate-800">Pre-Order (PO)</span><i class="fa-regular fa-calendar-check text-indigo-600"></i></div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Jadwalkan tanggal & jam</p>
+                    </button>
+                </div>
+
+                <div id="po-schedule-fields" class="hidden p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-3">
+                    <div class="text-xs font-bold text-indigo-900 flex items-center gap-1.5"><i class="fa-solid fa-clock"></i> Jadwal Pengambilan / Pengiriman PO</div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tanggal PO *</label>
+                            <input type="date" id="po-date" class="w-full px-3 py-2 rounded-lg bg-white border border-indigo-200 text-xs font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Jam PO *</label>
+                            <input type="time" id="po-time" value="12:00" class="w-full px-3 py-2 rounded-lg bg-white border border-indigo-200 text-xs font-medium">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pemesan *</label>
+                        <input type="text" id="cust-name" placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp / HP *</label>
+                        <input type="tel" id="cust-phone" placeholder="0812xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Metode Pengiriman</label>
+                    <select id="cust-delivery" onchange="toggleAddressField()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                        <option value="Ambil di Tempat (Pickup)">Ambil di Tempat (Pickup / Dine-in)</option>
+                        <option value="Pesan Antar (Delivery)">Pesan Antar (Delivery Kurir)</option>
+                    </select>
+                </div>
+
+                <div id="cust-address-wrapper" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap Pengiriman *</label>
+                    <textarea id="cust-address" rows="2" placeholder="Masukkan alamat lengkap, patokan, dll..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan (Opsional)</label>
+                    <input type="text" id="cust-note" placeholder="Contoh: Tidak pedas, pisah sambal..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+
+                <div class="pt-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Metode Pembayaran</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="setPaymentMethod('Tunai')" id="pay-method-tunai" class="p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 flex items-center gap-2.5 transition">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-money-bill-wave"></i></div>
+                            <div class="text-left"><div class="text-sm font-bold text-slate-900">Bayar Tunai</div><div class="text-[10px] text-slate-500">Cash / COD</div></div>
+                        </button>
+                        <button type="button" onclick="setPaymentMethod('QRIS')" id="pay-method-qris" class="p-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 flex items-center gap-2.5 transition">
+                            <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-qrcode"></i></div>
+                            <div class="text-left"><div class="text-sm font-bold text-slate-900">Bayar QRIS</div><div class="text-[10px] text-slate-500">Scan QR / Transfer</div></div>
+                        </button>
+                    </div>
+
+                    <div id="qris-payment-box" class="hidden mt-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-3">
+                        <div class="text-xs font-bold text-slate-800">Scan Kode QRIS Berikut untuk Membayar</div>
+                        <div class="bg-white p-3 rounded-xl inline-block border border-slate-200 shadow-sm">
+                            <img id="checkout-qris-img" src="" onerror="this.src='https://placehold.co/220x220/ffffff/0f172a?text=QRIS+HaiMIGOSz'" alt="QRIS HaiMIGOSz" class="w-44 h-44 object-contain mx-auto rounded-lg">
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 text-left flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-[10px] text-slate-400 font-bold uppercase" id="checkout-bank-name">QRIS / E-Wallet</div>
+                                <div class="text-sm font-mono font-extrabold text-slate-900" id="checkout-bank-number">085843810105</div>
+                                <div class="text-xs text-slate-600" id="checkout-bank-holder">a.n HaiMIGOSz Kuliner</div>
+                            </div>
+                            <button type="button" onclick="copyAccountNumber()" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 flex items-center gap-1.5 shrink-0"><i class="fa-regular fa-copy"></i> Salin</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-5 border-t border-slate-200 bg-slate-50 space-y-3">
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-slate-600 font-medium">Total Pembayaran</span>
+                <span id="drawer-total-price" class="text-xl font-extrabold text-brand-600">Rp 0</span>
+            </div>
+            <button type="button" onclick="processCheckout()" id="btn-submit-order" class="w-full py-3.5 px-5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                <i class="fa-solid fa-check-circle"></i><span>Buat Pesanan & Lanjut WhatsApp</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MODAL INVOICE SUKSES -->
+    <div id="invoice-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden my-auto fade-in border border-slate-100">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-5 text-white text-center relative">
+                <button type="button" onclick="closeInvoiceModal()" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"><i class="fa-solid fa-xmark"></i></button>
+                <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto text-2xl mb-2"><i class="fa-solid fa-check"></i></div>
+                <h3 class="font-extrabold text-lg">Pesanan Berhasil Dibuat!</h3>
+                <p id="inv-modal-number" class="text-xs font-mono bg-black/20 inline-block px-3 py-1 rounded-full mt-1">INV-000000</p>
+            </div>
+            <div class="p-5 space-y-4 max-h-[65vh] overflow-y-auto" id="inv-modal-body"></div>
+            <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-2.5">
+                <button id="btn-send-wa-order" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition"><i class="fa-brands fa-whatsapp text-lg"></i><span>Kirim Order ke WhatsApp</span></button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="btn-print-receipt-order" type="button" class="py-3 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition"><i class="fa-solid fa-print"></i><span>Print / Cetak</span></button>
+                    <button id="btn-download-pdf-order" type="button" class="py-3 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition"><i class="fa-solid fa-file-pdf text-rose-400"></i><span>Simpan PDF</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RIWAYAT PESANAN CUSTOMER -->
+    <div id="customer-history-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl fade-in">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                <div><h3 class="font-extrabold text-lg text-slate-900">Riwayat Pesanan Saya</h3><p class="text-xs text-slate-500">Daftar transaksi yang dibuat dari perangkat ini</p></div>
+                <button type="button" onclick="closeCustomerHistoryModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="customer-history-list" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL LOGIN TERSEMBUNYI ADMIN & STAF -->
+    <div id="secret-login-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl fade-in border border-slate-200">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-brand-400 flex items-center justify-center font-extrabold text-lg"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div><h3 class="font-extrabold text-base text-slate-900">Portal Internal HaiMIGOSz</h3><p class="text-[11px] text-slate-500">Khusus Admin & Staf Operasional</p></div>
+                </div>
+                <button type="button" onclick="closeSecretLoginModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-4">
+                <button type="button" onclick="selectLoginRole('admin')" id="tab-login-admin" class="py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition"><i class="fa-solid fa-user-tie mr-1 text-brand-600"></i> Admin</button>
+                <button type="button" onclick="selectLoginRole('staff')" id="tab-login-staff" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition"><i class="fa-solid fa-user-gear mr-1 text-indigo-600"></i> Staf Kasir</button>
+            </div>
+            <form onsubmit="handleInternalLogin(event)" class="space-y-3.5">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1" id="login-user-label">Username Admin</label><input type="text" id="login-username" required placeholder="Masukkan username..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Password</label><input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">Masuk ke Dashboard</button>
+            </form>
+            <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 space-y-1">
+                <div class="font-bold"><i class="fa-solid fa-key mr-1"></i> Info Akses Default:</div>
+                <div>• <b>Admin:</b> user <code class="bg-white px-1 rounded">admin</code> / pass <code class="bg-white px-1 rounded">admin123</code></div>
+                <div>• <b>Staf:</b> user <code class="bg-white px-1 rounded">kasir1</code> / pass <code class="bg-white px-1 rounded">123456</code></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 2: DASHBOARD ADMIN & STAF ==================== -->
+    <div id="backoffice-view" class="hidden min-h-screen flex-col md:flex-row bg-slate-100">
+        <aside id="bo-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 flex flex-col transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 shrink-0">
+            <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg">H</div>
+                    <div><div class="font-extrabold text-white text-base leading-none">HaiMIGOSz</div><span id="bo-role-badge" class="text-[10px] font-bold uppercase tracking-wider text-brand-400">Admin Panel</span></div>
+                </div>
+                <button type="button" onclick="toggleBoSidebar(false)" class="md:hidden text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-4 mx-3 mt-3 rounded-2xl bg-slate-800/80 border border-slate-700/60 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold"><i class="fa-solid fa-user"></i></div>
+                <div class="overflow-hidden">
+                    <div id="bo-user-name" class="text-sm font-bold text-white truncate">Administrator</div>
+                    <div id="bo-db-indicator" class="text-[10px] text-emerald-400 flex items-center gap-1 cursor-pointer" onclick="openGsheetDrivePopup()">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span id="bo-db-status-text">DB Lokal Aktif</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" id="bo-nav-menu"></nav>
+            <div class="p-3 border-t border-slate-800 space-y-2">
+                <button type="button" onclick="syncAllToCloud(true)" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                    <i class="fa-brands fa-google-drive"></i><span>Sinkronkan ke Drive & Sheet</span>
+                </button>
+                <button type="button" onclick="switchToCustomerView()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-store text-brand-400"></i><span>Mode Toko Customer</span>
+                </button>
+                <button type="button" onclick="logoutInternal()" class="w-full py-2.5 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i><span>Keluar (Logout)</span>
+                </button>
+            </div>
+        </aside>
+
+        <div id="bo-sidebar-backdrop" onclick="toggleBoSidebar(false)" class="fixed inset-0 z-40 bg-slate-950/60 hidden md:hidden"></div>
+
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="toggleBoSidebar(true)" class="md:hidden w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-bars"></i></button>
+                    <h1 id="bo-page-title" class="font-extrabold text-lg sm:text-xl text-slate-900">Dashboard Statistik</h1>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openGsheetDrivePopup()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i class="fa-brands fa-google-drive"></i><span class="hidden sm:inline">Cloud Drive</span>
+                    </button>
+                    <button type="button" onclick="openPosQuickOrderModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-plus"></i><span>Input Kasir / POS</span>
+                    </button>
+                </div>
+            </header>
+            <main id="bo-content-area" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6"></main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TAMBAH / EDIT MENU (DENGAN AUTO-UPLOAD GOOGLE DRIVE) ==================== -->
+    <div id="menu-form-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl my-auto fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="menu-modal-title" class="font-extrabold text-lg text-slate-900">Tambah Menu Baru</h3>
+                <button type="button" onclick="closeMenuFormModal()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveMenuItem(event)" class="space-y-3.5">
+                <input type="hidden" id="edit-menu-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Makanan / Minuman *</label>
+                    <input type="text" id="menu-input-name" required placeholder="Contoh: Ayam Bakar Madu Spesial" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                        <select id="menu-input-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                            <option value="Makanan Utama">Makanan Utama</option>
+                            <option value="Paket Hemat">Paket Hemat</option>
+                            <option value="Camilan">Camilan</option>
+                            <option value="Minuman">Minuman</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Harga (Rp) *</label>
+                        <input type="number" id="menu-input-price" required min="500" step="500" placeholder="25000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Stok</label>
+                        <select id="menu-input-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                            <option value="Tersedia">Tersedia</option>
+                            <option value="Habis">Habis</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end pb-2">
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700">
+                            <input type="checkbox" id="menu-input-visible" checked class="w-4 h-4 accent-brand-600 rounded">
+                            <span>Tampilkan di Etalase Toko</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Upload Gambar ke Google Drive / URL -->
+                <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-extrabold text-emerald-950"><i class="fa-brands fa-google-drive text-emerald-600 mr-1"></i> Gambar Menu (Otomatis Sinkron Google Drive)</label>
+                        <span id="menu-drive-badge" class="text-[10px] font-mono text-emerald-700">Auto-Sync</span>
+                    </div>
+                    <input type="file" id="menu-input-file" accept="image/*" onchange="handleMenuImageFileSelect(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+                    <input type="url" id="menu-input-image" placeholder="Atau tempel URL gambar / link Google Drive..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    <img id="menu-preview-img" src="" class="hidden w-full h-32 object-cover rounded-xl border border-slate-200">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Singkat</label>
+                    <textarea id="menu-input-desc" rows="2" placeholder="Deskripsi rasa, porsi, atau topping..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeMenuFormModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" id="btn-save-menu" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm">Simpan & Sinkronkan Drive</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL INPUT KASIR / POS ==================== -->
+    <div id="pos-order-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl my-auto fade-in space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-extrabold text-lg text-slate-900"><i class="fa-solid fa-cash-register text-brand-600 mr-1.5"></i> Input Transaksi Kasir (POS)</h3>
+                <button type="button" onclick="closePosQuickOrderModal()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Pelanggan *</label><input type="text" id="pos-cust-name" value="Pelanggan Walk-In" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">No. HP / WA</label><input type="tel" id="pos-cust-phone" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tipe Order</label>
+                    <select id="pos-order-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="Biasa">Order Biasa</option>
+                        <option value="PO">Pre-Order (PO)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Metode Bayar</label>
+                    <select id="pos-pay-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="Tunai">Tunai (Lunas)</option>
+                        <option value="QRIS">QRIS (Lunas)</option>
+                    </select>
+                </div>
+            </div>
+            <div id="pos-menu-selector" class="max-h-56 overflow-y-auto border border-slate-200 rounded-2xl divide-y divide-slate-100"></div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <div><span class="text-xs text-slate-500">Total POS:</span> <span id="pos-total-display" class="text-lg font-extrabold text-brand-600">Rp 0</span></div>
+                <button type="button" onclick="submitPosOrder()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow">Simpan Transaksi</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// ============================================================================
+// STATE & KONFIGURASI DATABASE (LOCAL + GOOGLE SPREADSHEET & GOOGLE DRIVE)
+// ============================================================================
+const STORAGE_KEYS = {
+    CLOUD: 'haimigosz_cloud_config_v2',
+    MENUS: 'haimigosz_menus_v2',
+    VIDEOS: 'haimigosz_videos_v2',
+    ORDERS: 'haimigosz_orders_v2',
+    STAFF: 'haimigosz_staff_v2',
+    SETTINGS: 'haimigosz_settings_v2',
+    MEDIA_ASSETS: 'haimigosz_media_assets_v2'
+};
+
+const DEFAULT_MENUS = [
+    { id: 'MN-001', name: 'Ayam Bakar Madu Spesial', category: 'Makanan Utama', price: 25000, status: 'Tersedia', visible: true, imageDriveId: '', image: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=600&q=80', desc: 'Ayam bakar bumbu madu karamel dengan sambal terasi segar & lalapan.' },
+    { id: 'MN-002', name: 'Nasi Goreng Kampung HaiMIGOSz', category: 'Makanan Utama', price: 22000, status: 'Tersedia', visible: true, imageDriveId: '', image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=600&q=80', desc: 'Nasi goreng rempah khas dengan telur mata sapi, ayam suwir & acar.' },
+    { id: 'MN-003', name: 'Paket Hemat Bento Box PO', category: 'Paket Hemat', price: 30000, status: 'Tersedia', visible: true, imageDriveId: '', image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80', desc: 'Nasi putih, chicken katsu, salad sayur, saus teriyaki & puding.' },
+    { id: 'MN-004', name: 'Es Kopi Susu Gula Aren', category: 'Minuman', price: 15000, status: 'Tersedia', visible: true, imageDriveId: '', image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=600&q=80', desc: 'Espresso arabika pilihan berpadu susu segar dan gula aren organik.' }
+];
+
+const DEFAULT_VIDEOS = [
+    { id: 'VID-001', title: 'Paket Hemat Makan Siang & Catering Pre-Order HaiMIGOSz!', subtitle: 'Diskon spesial pemesanan via aplikasi & pembayaran QRIS instan.', videoDriveId: '', url: 'https://assets.mixkit.co/videos/preview/mixkit-frying-vegetables-in-a-pan-43616-large.mp4' }
+];
+
+const DEFAULT_STAFF = [
+    { id: 'STF-01', name: 'Kasir Utama 1', username: 'kasir1', password: '123456', active: true }
+];
+
+const DEFAULT_SETTINGS = {
+    storeName: 'HaiMIGOSz Culinary',
+    whatsapp: '6285843810105',
+    whatsappDisplay: '085843810105',
+    qrisImage: 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=HAIMIGOSZ-QRIS-PAYMENT',
+    bankName: 'QRIS / DANA / BCA',
+    bankNumber: '085843810105',
+    bankHolder: 'HaiMIGOSz Kuliner',
+    adminUser: 'admin',
+    adminPass: 'admin123'
+};
+
+let state = {
+    cloud: JSON.parse(localStorage.getItem(STORAGE_KEYS.CLOUD) || 'null') || {
+        connected: false,
+        email: '',
+        clientId: '',
+        accessToken: '',
+        folderName: 'HaiMIGOSz_Database',
+        rootFolderId: '',
+        imgFolderId: '',
+        vidFolderId: '',
+        spreadsheetId: '',
+        spreadsheetUrl: '',
+        webhookUrl: '',
+        lastSync: ''
+    },
+    menus: JSON.parse(localStorage.getItem(STORAGE_KEYS.MENUS) || 'null') || DEFAULT_MENUS,
+    promoVideos: JSON.parse(localStorage.getItem(STORAGE_KEYS.VIDEOS) || 'null') || DEFAULT_VIDEOS,
+    orders: JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]'),
+    staff: JSON.parse(localStorage.getItem(STORAGE_KEYS.STAFF) || 'null') || DEFAULT_STAFF,
+    settings: JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null') || DEFAULT_SETTINGS,
+    mediaAssets: JSON.parse(localStorage.getItem(STORAGE_KEYS.MEDIA_ASSETS) || '[]'),
+    cart: [],
+    orderType: 'Biasa',
+    paymentMethod: 'Tunai',
+    selectedCategory: 'Semua',
+    activeVideoIdx: 0,
+    videoMuted: true,
+    currentUser: null,
+    activeBoTab: 'dashboard',
+    pendingMenuFile: null,
+    pendingVideoFile: null,
+    posCart: {}
+};
+
+function saveLocalState() {
+    localStorage.setItem(STORAGE_KEYS.CLOUD, JSON.stringify(state.cloud));
+    localStorage.setItem(STORAGE_KEYS.MENUS, JSON.stringify(state.menus));
+    localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify(state.promoVideos));
+    localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+    localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(state.staff));
+    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+    localStorage.setItem(STORAGE_KEYS.MEDIA_ASSETS, JSON.stringify(state.mediaAssets));
+}
+
+function formatRupiah(num) {
+    return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+}
+
+function showToast(msg, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-slate-950',
+        info: 'bg-slate-900 text-white'
+    };
+    const el = document.createElement('div');
+    el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2.5 fade-in ${colors[type] || colors.info}`;
+    el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span class="flex-1">${msg}</span>`;
+    container.appendChild(el);
+    setTimeout(() => { el.remove(); }, 3800);
+}
+
+// ============================================================================
+// DETEKSI KONEKSI DATABASE & WIZARD GOOGLE SPREADSHEET + GOOGLE DRIVE
+// ============================================================================
+async function checkInitialCloudConnection() {
+    updateCloudStatusIndicators();
+
+    // Jika belum tersambung saat pertama menjalankan aplikasi -> otomatis tampilkan pop-up
+    if (!state.cloud.connected || (!state.cloud.spreadsheetId && !state.cloud.webhookUrl)) {
+        setTimeout(() => {
+            openGsheetDrivePopup(true);
+        }, 350);
+        return;
+    }
+
+    // Jika sudah tersambung dengan webhook, tarik pembaruan terbaru dari Google Spreadsheet
+    if (state.cloud.webhookUrl) {
+        try {
+            const res = await fetch(state.cloud.webhookUrl + '?action=pull_all');
+            const data = await res.json();
+            if (data && data.ok && data.connected) {
+                mergePulledCloudData(data);
+            }
+        } catch (err) {
+            console.warn('Gagal menarik sinkronisasi awal:', err);
+        }
+    }
+}
+
+function mergePulledCloudData(data) {
+    if (Array.isArray(data.menus) && data.menus.length > 0) {
+        state.menus = data.menus.map(m => ({
+            id: m.menu_id,
+            name: m.name,
+            category: m.category,
+            price: Number(m.price || 0),
+            status: m.status || 'Tersedia',
+            visible: String(m.visible).toUpperCase() !== 'FALSE',
+            imageDriveId: m.image_drive_id || '',
+            image: m.image_url || '',
+            desc: m.desc || ''
+        }));
+    }
+    if (Array.isArray(data.promoVideos) && data.promoVideos.length > 0) {
+        state.promoVideos = data.promoVideos.map(v => ({
+            id: v.video_id,
+            title: v.title,
+            subtitle: v.subtitle || '',
+            videoDriveId: v.video_drive_id || '',
+            url: v.video_url || ''
+        }));
+    }
+    if (Array.isArray(data.orders) && data.orders.length > 0) {
+        state.orders = data.orders.map(o => ({
+            invoiceId: o.invoice_id,
+            date: o.date,
+            customerName: o.customer_name,
+            customerPhone: o.customer_phone,
+            deliveryMethod: o.delivery_method,
+            address: o.address,
+            orderType: o.order_type,
+            poSchedule: o.po_schedule,
+            paymentMethod: o.payment_method,
+            paymentStatus: o.payment_status,
+            orderStatus: o.order_status,
+            note: o.note,
+            items: typeof o.items_json === 'string' && o.items_json ? JSON.parse(o.items_json) : [],
+            total: Number(o.total || 0),
+            cashier: o.cashier || 'Cloud'
+        }));
+    }
+    if (Array.isArray(data.mediaAssets)) {
+        state.mediaAssets = data.mediaAssets;
+    }
+    saveLocalState();
+    renderCustomerMenu();
+    renderPromoVideo();
+}
+
+function updateCloudStatusIndicators() {
+    const btn = document.getElementById('header-cloud-status-btn');
+    const txt = document.getElementById('header-cloud-status-text');
+    const boTxt = document.getElementById('bo-db-status-text');
+    const boInd = document.getElementById('bo-db-indicator');
+
+    if (state.cloud.connected) {
+        if (btn) {
+            btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition';
+            txt.textContent = 'Google Drive Aktif';
+        }
+        if (boTxt) {
+            boTxt.textContent = 'Google Sheet & Drive';
+            boInd.className = 'text-[10px] text-emerald-400 flex items-center gap-1 cursor-pointer';
+        }
+    } else {
+        if (btn) {
+            btn.className = 'px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition animate-pulse';
+            txt.textContent = 'Sambungkan Drive';
+        }
+        if (boTxt) {
+            boTxt.textContent = 'Belum Terhubung Cloud';
+            boInd.className = 'text-[10px] text-amber-400 flex items-center gap-1 cursor-pointer';
+        }
+    }
+}
+
+function openGsheetDrivePopup(isAutoStartup = false) {
+    const modal = document.getElementById('gsheet-drive-popup-modal');
+    document.getElementById('popup-gsheet-email').value = state.cloud.email || '';
+    document.getElementById('popup-google-client-id').value = state.cloud.clientId || '';
+    document.getElementById('popup-gsheet-folder').value = state.cloud.folderName || 'HaiMIGOSz_Database';
+    document.getElementById('popup-gsheet-webhook').value = state.cloud.webhookUrl || '';
+
+    const authBadge = document.getElementById('google-auth-badge');
+    if (state.cloud.accessToken || state.cloud.email) {
+        authBadge.textContent = 'Terautentikasi: ' + (state.cloud.email || 'Akun Google');
+        authBadge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold';
+    }
+
+    document.getElementById('popup-gsheet-progress').classList.add('hidden');
+    document.getElementById('popup-gsheet-done-warning').classList.add('hidden');
+    document.getElementById('popup-gsheet-actions').classList.remove('hidden');
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeGsheetDrivePopup() {
+    const modal = document.getElementById('gsheet-drive-popup-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+function triggerGoogleDriveLogin() {
+    const email = document.getElementById('popup-gsheet-email').value.trim();
+    const clientId = document.getElementById('popup-google-client-id').value.trim();
+
+    if (!email) {
+        showToast('Masukkan alamat email akun Google Drive Anda terlebih dahulu.', 'warning');
+        document.getElementById('popup-gsheet-email').focus();
+        return;
+    }
+
+    state.cloud.email = email;
+    state.cloud.clientId = clientId;
+
+    // Jika Google OAuth Client ID diisi, gunakan Google Identity Services OAuth2 Token Client asli
+    if (clientId && window.google && google.accounts && google.accounts.oauth2) {
+        const tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets',
+            hint: email,
+            callback: (tokenResponse) => {
+                if (tokenResponse && tokenResponse.access_token) {
+                    state.cloud.accessToken = tokenResponse.access_token;
+                    saveLocalState();
+                    const badge = document.getElementById('google-auth-badge');
+                    badge.textContent = 'OAuth Token Aktif: ' + email;
+                    badge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold';
+                    showToast('Login Google Drive & Sheets berhasil!', 'success');
+                }
+            }
+        });
+        tokenClient.requestAccessToken({ prompt: 'consent' });
+        return;
+    }
+
+    // Fallback sesi akun untuk integrasi Google Apps Script Web App
+    const badge = document.getElementById('google-auth-badge');
+    badge.textContent = 'Akun Siap: ' + email;
+    badge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold';
+    showToast('Akun Google ' + email + ' siap dihubungkan.', 'success');
+}
+
+function appendPopupLog(msg) {
+    const logs = document.getElementById('popup-gsheet-logs');
+    const line = document.createElement('div');
+    line.innerHTML = `<span class="text-emerald-400">[${new Date().toLocaleTimeString('id-ID')}]</span> ${msg}`;
+    logs.appendChild(line);
+    logs.scrollTop = logs.scrollHeight;
+}
+
+function setPopupProgress(pct, msg) {
+    document.getElementById('popup-gsheet-pct').textContent = pct + '%';
+    document.getElementById('popup-gsheet-bar').style.width = pct + '%';
+    if (msg) appendPopupLog(msg);
+}
+
+async function runPopupGsheetAndDriveSetup() {
+    const email = document.getElementById('popup-gsheet-email').value.trim();
+    const folderName = document.getElementById('popup-gsheet-folder').value.trim() || 'HaiMIGOSz_Database';
+    const webhookUrl = document.getElementById('popup-gsheet-webhook').value.trim();
+    const clientId = document.getElementById('popup-google-client-id').value.trim();
+
+    if (!email) {
+        showToast('Silakan masukkan Email Akun Google Drive terlebih dahulu.', 'error');
+        return;
+    }
+    if (!webhookUrl && !state.cloud.accessToken) {
+        showToast('Isi URL Google Apps Script Web App atau klik "Login dengan Google Drive" menggunakan OAuth Client ID.', 'warning');
+        return;
+    }
+
+    document.getElementById('popup-gsheet-actions').classList.add('hidden');
+    document.getElementById('popup-gsheet-progress').classList.remove('hidden');
+    document.getElementById('popup-gsheet-logs').innerHTML = '';
+
+    setPopupProgress(15, `Memverifikasi sesi Google Drive untuk <b>${email}</b>...`);
+
+    try {
+        if (state.cloud.accessToken && !webhookUrl) {
+            // MODE 1: DIRECT GOOGLE DRIVE & SHEETS REST API MENGGUNAKAN OAUTH TOKEN
+            await setupViaDirectGoogleRestApi(email, folderName, clientId);
+        } else {
+            // MODE 2: GOOGLE APPS SCRIPT WEB APP (MEMBUAT FOLDER, SPREADSHEET, KOLOM & SINKRONISASI MEDIA)
+            setPopupProgress(35, `Membuat folder Google Drive: <b>${folderName}</b>, <b>Menu_Images</b>, & <b>Promo_Videos</b>...`);
+            const res = await fetch(webhookUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'init_setup',
+                    email: email,
+                    folderName: folderName,
+                    initialData: {
+                        menus: state.menus,
+                        promoVideos: state.promoVideos,
+                        orders: state.orders,
+                        staff: state.staff,
+                        settings: state.settings
+                    }
+                })
+            });
+            const result = await res.json();
+            if (!result.ok) throw new Error(result.error || 'Gagal inisialisasi di Google Apps Script.');
+
+            setPopupProgress(75, `Spreadsheet <b>HaiMIGOSz_Master_DB</b> dibuat dengan 5 sheet lengkap (Orders, Menus, Promo_Videos, Media_Assets, Staff_Settings).`);
+            setPopupProgress(90, `Menyinkronkan ${state.menus.length} gambar menu & ${state.promoVideos.length} video promo ke Google Drive...`);
+
+            state.cloud = {
+                ...state.cloud,
+                connected: true,
+                email: email,
+                clientId: clientId,
+                folderName: folderName,
+                webhookUrl: webhookUrl,
+                rootFolderId: result.config.rootFolderId,
+                imgFolderId: result.config.imgFolderId,
+                vidFolderId: result.config.vidFolderId,
+                spreadsheetId: result.config.spreadsheetId,
+                spreadsheetUrl: result.config.spreadsheetUrl,
+                lastSync: new Date().toISOString()
+            };
+        }
+
+        saveLocalState();
+        updateCloudStatusIndicators();
+        setPopupProgress(100, '<b>SELESAI!</b> Seluruh file, kolom spreadsheet, dan folder media Google Drive telah terhubung.');
+
+        document.getElementById('popup-gsheet-summary-text').innerHTML =
+            `Spreadsheet <b>HaiMIGOSz_Master_DB</b> beserta seluruh kolom (<code>Orders</code>, <code>Menus</code>, <code>Promo_Videos</code>, <code>Media_Assets</code>, <code>Staff_Settings</code>) telah dibuat di folder <b>${folderName}</b> Google Drive.`;
+        document.getElementById('popup-gsheet-done-warning').classList.remove('hidden');
+    } catch (err) {
+        appendPopupLog(`<span class="text-rose-400">ERROR: ${err.message}</span>`);
+        document.getElementById('popup-gsheet-actions').classList.remove('hidden');
+        showToast('Gagal menghubungkan: ' + err.message, 'error');
+    }
+}
+
+async function setupViaDirectGoogleRestApi(email, folderName, clientId) {
+    const token = state.cloud.accessToken;
+    const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+    const createDriveFolder = async (name, parentId = null) => {
+        const meta = { name, mimeType: 'application/vnd.google-apps.folder' };
+        if (parentId) meta.parents = [parentId];
+        const r = await fetch('https://www.googleapis.com/drive/v3/files', {
+            method: 'POST', headers, body: JSON.stringify(meta)
+        });
+        const j = await r.json();
+        if (!j.id) throw new Error('Gagal membuat folder ' + name);
+        return j.id;
+    };
+
+    setPopupProgress(30, `Membuat struktur folder Google Drive: <b>${folderName}</b>...`);
+    const rootFolderId = await createDriveFolder(folderName);
+    const imgFolderId = await createDriveFolder('Menu_Images', rootFolderId);
+    const vidFolderId = await createDriveFolder('Promo_Videos', rootFolderId);
+
+    setPopupProgress(55, 'Membuat file Google Spreadsheet <b>HaiMIGOSz_Master_DB</b> dengan seluruh kolom...');
+    const ssRes = await fetch('https://sheets.googleapis.com/v4/spreadsheets', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+            properties: { title: 'HaiMIGOSz_Master_DB' },
+            sheets: [
+                { properties: { title: 'Orders' } },
+                { properties: { title: 'Menus' } },
+                { properties: { title: 'Promo_Videos' } },
+                { properties: { title: 'Media_Assets' } },
+                { properties: { title: 'Staff_Settings' } }
+            ]
+        })
+    });
+    const ssData = await ssRes.json();
+    const spreadsheetId = ssData.spreadsheetId;
+
+    // Pindahkan file Spreadsheet ke folder utama di Google Drive
+    await fetch(`https://www.googleapis.com/drive/v3/files/${spreadsheetId}?addParents=${rootFolderId}&removeParents=root`, {
+        method: 'PATCH', headers
+    });
+
+    // Tulis seluruh header kolom tanpa ada yang terlewat
+    const headerUpdates = [
+        { range: 'Orders!A1:P1', values: [['invoice_id', 'date', 'customer_name', 'customer_phone', 'delivery_method', 'address', 'order_type', 'po_schedule', 'payment_method', 'payment_status', 'order_status', 'note', 'items_json', 'total', 'cashier', 'synced_at']] },
+        { range: 'Menus!A1:J1', values: [['menu_id', 'name', 'category', 'price', 'status', 'visible', 'image_drive_id', 'image_url', 'desc', 'updated_at']] },
+        { range: 'Promo_Videos!A1:H1', values: [['video_id', 'title', 'subtitle', 'video_drive_id', 'video_url', 'active', 'order_index', 'updated_at']] },
+        { range: 'Media_Assets!A1:J1', values: [['asset_id', 'kind', 'ref_id', 'title', 'drive_file_id', 'drive_url', 'website_url', 'mime_type', 'sync_status', 'updated_at']] },
+        { range: 'Staff_Settings!A1:H1', values: [['record_type', 'key_or_id', 'name', 'username', 'password', 'active', 'value_json', 'updated_at']] }
+    ];
+
+    setPopupProgress(80, 'Mengisi header kolom seluruh sheet & data awal...');
+    await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchUpdate`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ valueInputOption: 'USER_ENTERED', data: headerUpdates })
+    });
+
+    state.cloud = {
+        ...state.cloud,
+        connected: true,
+        email,
+        clientId,
+        folderName,
+        rootFolderId,
+        imgFolderId,
+        vidFolderId,
+        spreadsheetId,
+        spreadsheetUrl: ssData.spreadsheetUrl,
+        lastSync: new Date().toISOString()
+    };
+}
+
+function confirmAndContinueGsheetPopup() {
+    closeGsheetDrivePopup();
+    showToast('Database Spreadsheet & Google Drive aktif!', 'success');
+    if (state.currentUser) renderBoPage();
+}
+
+// ============================================================================
+// SINKRONISASI REALTIME KE SPREADSHEET & GOOGLE DRIVE
+// ============================================================================
+async function syncAllToCloud(showNotification = false) {
+    if (!state.cloud.connected) {
+        if (showNotification) openGsheetDrivePopup();
+        return;
+    }
+    try {
+        if (state.cloud.webhookUrl) {
+            const res = await fetch(state.cloud.webhookUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'sync_all',
+                    menus: state.menus,
+                    promoVideos: state.promoVideos,
+                    orders: state.orders,
+                    staff: state.staff,
+                    settings: state.settings
+                })
+            });
+            const data = await res.json();
+            if (data && data.ok) {
+                state.cloud.lastSync = new Date().toISOString();
+                saveLocalState();
+                if (showNotification) showToast('Semua data, gambar & video berhasil disinkronkan ke Google Drive!', 'success');
+            }
+        }
+    } catch (e) {
+        if (showNotification) showToast('Gagal sinkronisasi ke cloud: ' + e.message, 'error');
+    }
+}
+
+async function uploadMediaFileToDrive(kind, metaObj, fileData) {
+    if (!state.cloud.connected) return null;
+
+    // 1. Jika menggunakan Google Apps Script Web App
+    if (state.cloud.webhookUrl) {
+        const res = await fetch(state.cloud.webhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'upload_media',
+                kind: kind,
+                meta: metaObj,
+                fileData: fileData
+            })
+        });
+        return await res.json();
+    }
+
+    // 2. Jika menggunakan Direct Google Drive REST API (OAuth Token)
+    if (state.cloud.accessToken && fileData && fileData.base64) {
+        const folderId = kind === 'promo_video' ? state.cloud.vidFolderId : state.cloud.imgFolderId;
+        const parts = fileData.base64.split(',');
+        const byteString = atob(parts[1]);
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+        for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+        const blob = new Blob([ab], { type: fileData.mimeType });
+
+        const metadata = { name: fileData.fileName, parents: [folderId] };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('file', blob);
+
+        const uploadRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + state.cloud.accessToken },
+            body: form
+        });
+        const uploaded = await uploadRes.json();
+
+        if (uploaded.id) {
+            await fetch(`https://www.googleapis.com/drive/v3/files/${uploaded.id}/permissions`, {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + state.cloud.accessToken, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: 'reader', type: 'anyone' })
+            });
+            const directUrl = kind === 'promo_video'
+                ? `https://drive.google.com/uc?export=download&id=${uploaded.id}`
+                : `https://lh3.googleusercontent.com/d/${uploaded.id}`;
+            return {
+                ok: true,
+                menu: { ...metaObj, image_drive_id: uploaded.id, image_url: directUrl },
+                video: { ...metaObj, video_drive_id: uploaded.id, video_url: directUrl }
+            };
+        }
+    }
+    return null;
+}
+
+// ============================================================================
+// STOREFRONT CUSTOMER (MENU, VIDEO PROMO, KERANJANG, CHECKOUT)
+// ============================================================================
+function renderPromoVideo() {
+    const container = document.getElementById('promo-video-container');
+    const switcher = document.getElementById('promo-video-switcher');
+    const videos = state.promoVideos.length ? state.promoVideos : DEFAULT_VIDEOS;
+    if (state.activeVideoIdx >= videos.length) state.activeVideoIdx = 0;
+    const active = videos[state.activeVideoIdx];
+
+    document.getElementById('promo-video-title').textContent = active.title;
+    document.getElementById('promo-video-subtitle').textContent = active.subtitle || '';
+
+    container.innerHTML = `<video id="active-promo-video" src="${active.url}" autoplay loop ${state.videoMuted ? 'muted' : ''} playsinline class="w-full h-full object-cover opacity-80"></video>`;
+    switcher.innerHTML = videos.map((v, idx) => `
+        <button type="button" onclick="switchPromoVideo(${idx})" class="w-6 h-6 rounded-full text-[10px] font-bold ${idx === state.activeVideoIdx ? 'bg-brand-600 text-white' : 'bg-black/50 text-slate-300'}">${idx + 1}</button>
+    `).join('');
+}
+
+function switchPromoVideo(idx) {
+    state.activeVideoIdx = idx;
+    renderPromoVideo();
+}
+
+function togglePromoVideoMute() {
+    state.videoMuted = !state.videoMuted;
+    const vid = document.getElementById('active-promo-video');
+    if (vid) vid.muted = state.videoMuted;
+    document.getElementById('promo-mute-icon').className = state.videoMuted ? 'fa-solid fa-volume-xmark text-sm' : 'fa-solid fa-volume-high text-sm';
+}
+
+function renderCustomerMenu() {
+    const grid = document.getElementById('customer-menu-grid');
+    const tabs = document.getElementById('category-tabs');
+    const query = (document.getElementById('menu-search').value || '').toLowerCase();
+
+    const visibleMenus = state.menus.filter(m => m.visible !== false);
+    const categories = ['Semua', ...new Set(visibleMenus.map(m => m.category))];
+
+    tabs.innerHTML = categories.map(cat => `
+        <button type="button" onclick="selectCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${state.selectedCategory === cat ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">
+            ${cat}
+        </button>
+    `).join('');
+
+    const filtered = visibleMenus.filter(m => {
+        const matchCat = state.selectedCategory === 'Semua' || m.category === state.selectedCategory;
+        const matchSearch = m.name.toLowerCase().includes(query) || (m.desc || '').toLowerCase().includes(query);
+        return matchCat && matchSearch;
+    });
+
+    if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-sm">Menu tidak ditemukan.</div>`;
+        return;
+    }
+
+    grid.innerHTML = filtered.map(m => {
+        const isHabis = m.status === 'Habis';
+        const inCart = state.cart.find(c => c.id === m.id);
+        return `
+            <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                <div class="relative h-44 bg-slate-100 overflow-hidden">
+                    <img src="${m.image || 'https://placehold.co/600x400?text=HaiMIGOSz'}" onerror="this.src='https://placehold.co/600x400?text=HaiMIGOSz'" alt="${m.name}" class="w-full h-full object-cover ${isHabis ? 'grayscale opacity-60' : ''}">
+                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-sm text-white text-[10px] font-bold">${m.category}</span>
+                    ${m.imageDriveId ? `<span class="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-emerald-600/90 text-white text-[9px] font-bold" title="Tersinkron Google Drive"><i class="fa-brands fa-google-drive"></i></span>` : ''}
+                    ${isHabis ? `<div class="absolute inset-0 bg-slate-900/50 flex items-center justify-center"><span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold uppercase">Stok Habis</span></div>` : ''}
+                </div>
+                <div class="p-4 flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-base leading-snug">${m.name}</h3>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-2">${m.desc || 'Menu spesial dapur HaiMIGOSz.'}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div class="font-extrabold text-brand-600 text-base">${formatRupiah(m.price)}</div>
+                        ${isHabis ? `<button disabled class="px-3 py-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold cursor-not-allowed">Habis</button>` :
+                        inCart ? `
+                            <div class="flex items-center gap-2 bg-brand-50 border border-brand-200 rounded-xl px-2 py-1">
+                                <button type="button" onclick="updateCartQty('${m.id}', -1)" class="w-6 h-6 rounded-lg bg-white text-brand-700 font-bold text-xs shadow-sm">-</button>
+                                <span class="text-xs font-extrabold text-slate-900 min-w-[18px] text-center">${inCart.qty}</span>
+                                <button type="button" onclick="updateCartQty('${m.id}', 1)" class="w-6 h-6 rounded-lg bg-brand-600 text-white font-bold text-xs shadow-sm">+</button>
+                            </div>
+                        ` : `
+                            <button type="button" onclick="addToCart('${m.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-brand-600 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-plus"></i><span>Pesan</span>
+                            </button>
+                        `}
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function selectCategory(cat) {
+    state.selectedCategory = cat;
+    renderCustomerMenu();
+}
+
+function setOrderType(type) {
+    state.orderType = type;
+    const isPo = type === 'PO';
+    document.getElementById('btn-mode-biasa').className = !isPo ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-brand-600 shadow-sm flex items-center gap-1.5' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+    document.getElementById('btn-mode-po').className = isPo ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-600 shadow-sm flex items-center gap-1.5' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+    document.getElementById('po-info-banner').classList.toggle('hidden', !isPo);
+    document.getElementById('po-schedule-fields').classList.toggle('hidden', !isPo);
+    document.getElementById('mobile-cart-type').textContent = type;
+}
+
+function setPaymentMethod(method) {
+    state.paymentMethod = method;
+    document.getElementById('qris-payment-box').classList.toggle('hidden', method !== 'QRIS');
+    document.getElementById('pay-method-tunai').className = method === 'Tunai' ? 'p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 flex items-center gap-2.5 transition' : 'p-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 flex items-center gap-2.5 transition';
+    document.getElementById('pay-method-qris').className = method === 'QRIS' ? 'p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 flex items-center gap-2.5 transition' : 'p-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 flex items-center gap-2.5 transition';
+}
+
+function toggleAddressField() {
+    const val = document.getElementById('cust-delivery').value;
+    document.getElementById('cust-address-wrapper').classList.toggle('hidden', !val.includes('Delivery'));
+}
+
+function addToCart(menuId) {
+    const item = state.menus.find(m => m.id === menuId);
+    if (!item) return;
+    const existing = state.cart.find(c => c.id === menuId);
+    if (existing) existing.qty += 1;
+    else state.cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+    updateCartUI();
+    renderCustomerMenu();
+}
+
+function updateCartQty(menuId, delta) {
+    const idx = state.cart.findIndex(c => c.id === menuId);
+    if (idx === -1) return;
+    state.cart[idx].qty += delta;
+    if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+    updateCartUI();
+    renderCustomerMenu();
+}
+
+function clearCart() {
+    state.cart = [];
+    updateCartUI();
+    renderCustomerMenu();
+}
+
+function updateCartUI() {
+    const count = state.cart.reduce((s, c) => s + c.qty, 0);
+    const total = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
+
+    document.getElementById('desktop-cart-count').textContent = count;
+    document.getElementById('mobile-cart-count').textContent = count;
+    document.getElementById('mobile-cart-total').textContent = formatRupiah(total);
+    document.getElementById('drawer-total-price').textContent = formatRupiah(total);
+
+    const mobileBar = document.getElementById('mobile-cart-bar');
+    if (count > 0) mobileBar.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+    else mobileBar.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+
+    const list = document.getElementById('cart-items-list');
+    if (!state.cart.length) {
+        list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">Keranjang masih kosong.</div>`;
+        return;
+    }
+
+    list.innerHTML = state.cart.map(c => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm text-slate-900 truncate">${c.name}</div>
+                <div class="text-xs text-brand-600 font-semibold">${formatRupiah(c.price)} x ${c.qty}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="updateCartQty('${c.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-xs">-</button>
+                <span class="text-xs font-extrabold w-5 text-center">${c.qty}</span>
+                <button type="button" onclick="updateCartQty('${c.id}', 1)" class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-xs">+</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function toggleCartDrawer(open) {
+    const drawer = document.getElementById('cart-drawer');
+    const backdrop = document.getElementById('cart-drawer-backdrop');
+    if (open) {
+        document.getElementById('checkout-qris-img').src = state.settings.qrisImage;
+        document.getElementById('checkout-bank-name').textContent = state.settings.bankName;
+        document.getElementById('checkout-bank-number').textContent = state.settings.bankNumber;
+        document.getElementById('checkout-bank-holder').textContent = 'a.n ' + state.settings.bankHolder;
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+    } else {
+        backdrop.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+    }
+}
+
+function copyAccountNumber() {
+    navigator.clipboard.writeText(state.settings.bankNumber);
+    showToast('Nomor rekening / QRIS disalin!', 'success');
+}
+
+async function processCheckout() {
+    if (!state.cart.length) {
+        showToast('Keranjang belanja masih kosong!', 'warning');
+        return;
+    }
+    const name = document.getElementById('cust-name').value.trim();
+    const phone = document.getElementById('cust-phone').value.trim();
+    const delivery = document.getElementById('cust-delivery').value;
+    const address = document.getElementById('cust-address').value.trim();
+    const note = document.getElementById('cust-note').value.trim();
+
+    if (!name || !phone) {
+        showToast('Mohon isi Nama Pemesan dan Nomor WhatsApp.', 'error');
+        return;
+    }
+    if (delivery.includes('Delivery') && !address) {
+        showToast('Mohon lengkapi alamat pengiriman.', 'error');
+        return;
+    }
+
+    let poSchedule = '';
+    if (state.orderType === 'PO') {
+        const d = document.getElementById('po-date').value;
+        const t = document.getElementById('po-time').value;
+        if (!d || !t) {
+            showToast('Pilih tanggal dan jam Pre-Order (PO).', 'error');
+            return;
+        }
+        poSchedule = `${d} ${t}`;
+    }
+
+    const total = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
+    const invoiceId = 'INV-' + Date.now().toString().slice(-6);
+    const order = {
+        invoiceId,
+        date: new Date().toISOString(),
+        customerName: name,
+        customerPhone: phone,
+        deliveryMethod: delivery,
+        address: delivery.includes('Delivery') ? address : '-',
+        orderType: state.orderType,
+        poSchedule: poSchedule || '-',
+        paymentMethod: state.paymentMethod,
+        paymentStatus: 'Menunggu Verifikasi',
+        orderStatus: 'Pesanan Baru',
+        note: note || '-',
+        items: [...state.cart],
+        total,
+        cashier: 'Customer Web'
+    };
+
+    state.orders.unshift(order);
+    saveLocalState();
+
+    // Sinkronkan pesanan ke Google Spreadsheet secara otomatis
+    if (state.cloud.connected && state.cloud.webhookUrl) {
+        fetch(state.cloud.webhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'upsert_order',
+                order: {
+                    invoice_id: order.invoiceId,
+                    date: order.date,
+                    customer_name: order.customerName,
+                    customer_phone: order.customerPhone,
+                    delivery_method: order.deliveryMethod,
+                    address: order.address,
+                    order_type: order.orderType,
+                    po_schedule: order.poSchedule,
+                    payment_method: order.paymentMethod,
+                    payment_status: order.paymentStatus,
+                    order_status: order.orderStatus,
+                    note: order.note,
+                    items_json: JSON.stringify(order.items),
+                    total: order.total,
+                    cashier: order.cashier,
+                    synced_at: new Date().toISOString()
+                }
+            })
+        }).catch(() => {});
+    }
+
+    clearCart();
+    toggleCartDrawer(false);
+    openInvoiceModal(order);
+}
+
+function openInvoiceModal(order) {
+    document.getElementById('inv-modal-number').textContent = order.invoiceId;
+    document.getElementById('inv-modal-body').innerHTML = `
+        <div class="space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-slate-500">Pemesan:</span><span class="font-bold">${order.customerName} (${order.customerPhone})</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Tipe / Pengiriman:</span><span class="font-bold">${order.orderType} • ${order.deliveryMethod}</span></div>
+            ${order.orderType === 'PO' ? `<div class="flex justify-between"><span class="text-slate-500">Jadwal PO:</span><span class="font-bold text-indigo-600">${order.poSchedule}</span></div>` : ''}
+            <div class="flex justify-between"><span class="text-slate-500">Pembayaran:</span><span class="font-bold">${order.paymentMethod}</span></div>
+        </div>
+        <div class="border-t border-b border-slate-200 py-3 space-y-1.5 text-xs">
+            ${order.items.map(i => `<div class="flex justify-between"><span>${i.name} x${i.qty}</span><span class="font-bold">${formatRupiah(i.price * i.qty)}</span></div>`).join('')}
+        </div>
+        <div class="flex justify-between items-center font-extrabold text-base">
+            <span>Total Bayar</span><span class="text-brand-600">${formatRupiah(order.total)}</span>
+        </div>
+    `;
+
+    document.getElementById('btn-send-wa-order').onclick = () => {
+        const text = `Halo *${state.settings.storeName}*! Saya ingin konfirmasi pesanan:\n` +
+            `No. Invoice: *${order.invoiceId}*\nNama: ${order.customerName}\nTipe: ${order.orderType} (${order.deliveryMethod})\n` +
+            (order.orderType === 'PO' ? `Jadwal PO: ${order.poSchedule}\n` : '') +
+            `Pembayaran: ${order.paymentMethod}\n\n*Detail Item:*\n` +
+            order.items.map(i => `- ${i.name} (${i.qty}x) = ${formatRupiah(i.price * i.qty)}`).join('\n') +
+            `\n\n*Total: ${formatRupiah(order.total)}*`;
+        window.open(`https://wa.me/${state.settings.whatsapp}?text=${encodeURIComponent(text)}`, '_blank');
+    };
+
+    document.getElementById('btn-print-receipt-order').onclick = () => printOrderReceipt(order);
+    document.getElementById('btn-download-pdf-order').onclick = () => downloadOrderPdf(order);
+
+    const modal = document.getElementById('invoice-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeInvoiceModal() {
+    const modal = document.getElementById('invoice-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+function buildReceiptHtml(order) {
+    return `
+        <div style="font-family: monospace; max-width: 300px; margin: auto; padding: 12px; font-size: 12px;">
+            <div style="text-align:center; font-weight:bold; font-size:15px;">${state.settings.storeName}</div>
+            <div style="text-align:center; font-size:11px; margin-bottom:8px;">WA: ${state.settings.whatsappDisplay}</div>
+            <hr/>
+            <div>Invoice: <b>${order.invoiceId}</b></div>
+            <div>Tanggal: ${new Date(order.date).toLocaleString('id-ID')}</div>
+            <div>Pemesan: ${order.customerName}</div>
+            <div>Tipe: ${order.orderType} | ${order.paymentMethod}</div>
+            <hr/>
+            ${order.items.map(i => `<div style="display:flex; justify-content:space-between;"><span>${i.name} x${i.qty}</span><span>${formatRupiah(i.price * i.qty)}</span></div>`).join('')}
+            <hr/>
+            <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:14px;"><span>TOTAL</span><span>${formatRupiah(order.total)}</span></div>
+            <div style="text-align:center; margin-top:12px; font-size:11px;">Terima kasih telah memesan!</div>
+        </div>
+    `;
+}
+
+function printOrderReceipt(order) {
+    document.getElementById('print-area').innerHTML = buildReceiptHtml(order);
+    window.print();
+}
+
+function downloadOrderPdf(order) {
+    const el = document.createElement('div');
+    el.innerHTML = buildReceiptHtml(order);
+    html2pdf().from(el).set({ filename: `${order.invoiceId}.pdf`, margin: 10 }).save();
+}
+
+function openCustomerHistoryModal() {
+    const list = document.getElementById('customer-history-list');
+    if (!state.orders.length) {
+        list.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">Belum ada riwayat pesanan.</div>`;
+    } else {
+        list.innerHTML = state.orders.map(o => `
+            <div class="p-4 rounded-2xl border border-slate-200 space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="font-mono font-bold text-xs text-brand-600">${o.invoiceId}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold">${o.orderStatus}</span>
+                </div>
+                <div class="text-xs text-slate-600">${o.items.map(i => `${i.name} x${i.qty}`).join(', ')}</div>
+                <div class="flex justify-between items-center pt-1 border-t border-slate-100">
+                    <span class="font-extrabold text-sm">${formatRupiah(o.total)}</span>
+                    <button type="button" onclick='openInvoiceModal(${JSON.stringify(o)})' class="text-xs font-bold text-brand-600 hover:underline">Lihat Struk</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    const modal = document.getElementById('customer-history-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeCustomerHistoryModal() {
+    document.getElementById('customer-history-modal').classList.add('hidden');
+    document.getElementById('customer-history-modal').classList.remove('flex');
+}
+
+// ============================================================================
+// LOGIN PORTAL INTERNAL ADMIN & STAF
+// ============================================================================
+let logoClickCount = 0;
+let logoClickTimer = null;
+let selectedLoginRole = 'admin';
+
+document.getElementById('secret-logo-trigger').addEventListener('click', () => {
+    logoClickCount++;
+    clearTimeout(logoClickTimer);
+    if (logoClickCount >= 5) {
+        logoClickCount = 0;
+        openSecretLoginModal();
+    } else {
+        logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 1500);
+    }
+});
+
+function openSecretLoginModal() {
+    const modal = document.getElementById('secret-login-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeSecretLoginModal() {
+    document.getElementById('secret-login-modal').classList.add('hidden');
+    document.getElementById('secret-login-modal').classList.remove('flex');
+}
+
+function selectLoginRole(role) {
+    selectedLoginRole = role;
+    document.getElementById('login-user-label').textContent = role === 'admin' ? 'Username Admin' : 'Username Staf Kasir';
+    document.getElementById('tab-login-admin').className = role === 'admin' ? 'py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+    document.getElementById('tab-login-staff').className = role === 'staff' ? 'py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+}
+
+function handleInternalLogin(e) {
+    e.preventDefault();
+    const u = document.getElementById('login-username').value.trim();
+    const p = document.getElementById('login-password').value.trim();
+
+    if (selectedLoginRole === 'admin') {
+        if (u === state.settings.adminUser && p === state.settings.adminPass) {
+            state.currentUser = { role: 'admin', name: 'Administrator' };
+        } else {
+            showToast('Username atau Password Admin salah!', 'error');
+            return;
+        }
+    } else {
+        const stf = state.staff.find(s => s.username === u && s.password === p && s.active);
+        if (stf) {
+            state.currentUser = { role: 'staff', name: stf.name };
+        } else {
+            showToast('Akun Staf tidak ditemukan atau nonaktif!', 'error');
+            return;
+        }
+    }
+
+    closeSecretLoginModal();
+    enterBackoffice();
+}
+
+function enterBackoffice() {
+    document.getElementById('customer-view').classList.add('hidden');
+    const bo = document.getElementById('backoffice-view');
+    bo.classList.remove('hidden');
+    bo.classList.add('flex');
+
+    document.getElementById('bo-user-name').textContent = state.currentUser.name;
+    document.getElementById('bo-role-badge').textContent = state.currentUser.role === 'admin' ? 'Admin Panel' : 'Staf Kasir';
+    updateCloudStatusIndicators();
+    renderBoNav();
+    renderBoPage();
+}
+
+function switchToCustomerView() {
+    document.getElementById('backoffice-view').classList.add('hidden');
+    document.getElementById('backoffice-view').classList.remove('flex');
+    document.getElementById('customer-view').classList.remove('hidden');
+    renderCustomerMenu();
+    renderPromoVideo();
+}
+
+function logoutInternal() {
+    state.currentUser = null;
+    switchToCustomerView();
+    showToast('Berhasil keluar dari portal internal.', 'info');
+}
+
+function toggleBoSidebar(open) {
+    const sb = document.getElementById('bo-sidebar');
+    const bd = document.getElementById('bo-sidebar-backdrop');
+    if (open) { sb.classList.remove('-translate-x-full'); bd.classList.remove('hidden'); }
+    else { sb.classList.add('-translate-x-full'); bd.classList.add('hidden'); }
+}
+
+function renderBoNav() {
+    const isAdmin = state.currentUser && state.currentUser.role === 'admin';
+    const items = [
+        { id: 'dashboard', label: 'Dashboard & Statistik', icon: 'fa-chart-line' },
+        { id: 'orders', label: 'Manajemen Pesanan', icon: 'fa-receipt' },
+        { id: 'menus', label: 'Menu & Gambar Drive', icon: 'fa-utensils' },
+        ...(isAdmin ? [
+            { id: 'videos', label: 'Video Promo Drive', icon: 'fa-video' },
+            { id: 'cloud', label: 'Google Sheet & Drive', icon: 'fa-brands fa-google-drive' }
+        ] : [])
+    ];
+
+    document.getElementById('bo-nav-menu').innerHTML = items.map(it => `
+        <button type="button" onclick="selectBoTab('${it.id}')" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-3 transition ${state.activeBoTab === it.id ? 'bg-brand-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800'}">
+            <i class="${it.icon.startsWith('fa-brands') ? it.icon : 'fa-solid ' + it.icon} w-4 text-center"></i>
+            <span>${it.label}</span>
+        </button>
+    `).join('');
+}
+
+function selectBoTab(tab) {
+    state.activeBoTab = tab;
+    toggleBoSidebar(false);
+    renderBoNav();
+    renderBoPage();
+}
+
+function renderBoPage() {
+    const area = document.getElementById('bo-content-area');
+    const title = document.getElementById('bo-page-title');
+
+    if (state.activeBoTab === 'dashboard') {
+        title.textContent = 'Dashboard Statistik';
+        const totalOmzet = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+        area.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-bold text-slate-400">Total Pendapatan</div>
+                    <div class="text-2xl font-extrabold text-slate-900 mt-1">${formatRupiah(totalOmzet)}</div>
+                </div>
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-bold text-slate-400">Total Transaksi</div>
+                    <div class="text-2xl font-extrabold text-brand-600 mt-1">${state.orders.length} Order</div>
+                </div>
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-bold text-slate-400">Menu Aktif</div>
+                    <div class="text-2xl font-extrabold text-indigo-600 mt-1">${state.menus.length} Item</div>
+                </div>
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm cursor-pointer" onclick="openGsheetDrivePopup()">
+                    <div class="text-xs font-bold text-slate-400">Status Google Drive & Sheet</div>
+                    <div class="text-sm font-extrabold ${state.cloud.connected ? 'text-emerald-600' : 'text-amber-600'} mt-2">
+                        ${state.cloud.connected ? '<i class="fa-solid fa-circle-check mr-1"></i> Tersambung & Tersinkron' : '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Klik untuk Menyambungkan'}
+                    </div>
+                </div>
+            </div>
+        `;
+    } else if (state.activeBoTab === 'orders') {
+        title.textContent = 'Manajemen Pesanan';
+        area.innerHTML = `
+            <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+                <div class="p-4 border-b border-slate-100 flex justify-between items-center">
+                    <span class="font-bold text-sm">Daftar Pesanan (${state.orders.length})</span>
+                    <button type="button" onclick="syncAllToCloud(true)" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Sync ke Spreadsheet</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-500 font-bold uppercase">
+                            <tr><th class="p-3.5">Invoice</th><th class="p-3.5">Pemesan</th><th class="p-3.5">Tipe</th><th class="p-3.5">Total</th><th class="p-3.5">Status</th><th class="p-3.5">Aksi</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${state.orders.map((o, idx) => `
+                                <tr>
+                                    <td class="p-3.5 font-mono font-bold">${o.invoiceId}</td>
+                                    <td class="p-3.5"><b>${o.customerName}</b><br><span class="text-slate-400">${o.customerPhone}</span></td>
+                                    <td class="p-3.5">${o.orderType} (${o.paymentMethod})</td>
+                                    <td class="p-3.5 font-bold text-brand-600">${formatRupiah(o.total)}</td>
+                                    <td class="p-3.5">
+                                        <select onchange="updateOrderStatus(${idx}, this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold">
+                                            ${['Pesanan Baru', 'Diproses', 'Siap Diambil / Dikirim', 'Selesai', 'Dibatalkan'].map(st => `<option value="${st}" ${o.orderStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+                                        </select>
+                                    </td>
+                                    <td class="p-3.5"><button type="button" onclick='printOrderReceipt(${JSON.stringify(o)})' class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold">Struk</button></td>
+                                </tr>
+                            `).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada pesanan.</td></tr>'}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    } else if (state.activeBoTab === 'menus') {
+        title.textContent = 'Manajemen Menu & Sinkronisasi Gambar Google Drive';
+        area.innerHTML = `
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <p class="text-xs text-slate-600">Setiap penambahan atau perubahan gambar menu akan otomatis diunggah ke folder <b>Menu_Images</b> di Google Drive.</p>
+                <button type="button" onclick="openMenuFormModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i><span>Tambah Menu & Upload Drive</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${state.menus.map(m => `
+                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+                        <img src="${m.image}" onerror="this.src='https://placehold.co/600x400?text=Menu'" class="w-full h-40 object-cover">
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                <div class="flex justify-between items-start gap-2">
+                                    <h4 class="font-extrabold text-sm text-slate-900">${m.name}</h4>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${m.imageDriveId ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                                        ${m.imageDriveId ? '<i class="fa-brands fa-google-drive mr-1"></i>Drive' : 'URL'}
+                                    </span>
+                                </div>
+                                <div class="text-xs font-bold text-brand-600 mt-1">${formatRupiah(m.price)} • ${m.category}</div>
+                            </div>
+                            <div class="flex gap-2 pt-2 border-t border-slate-100">
+                                <button type="button" onclick="openMenuFormModal('${m.id}')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">Edit</button>
+                                <button type="button" onclick="deleteMenuItem('${m.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    } else if (state.activeBoTab === 'videos') {
+        title.textContent = 'Manajemen Video Promo & Sinkronisasi Google Drive';
+        area.innerHTML = `
+            <div class="bg-white p-5 rounded-3xl border border-slate-200 space-y-4">
+                <h3 class="font-extrabold text-sm text-slate-900"><i class="fa-brands fa-google-drive text-emerald-600 mr-1.5"></i> Tambah / Upload Video Promo ke Google Drive</h3>
+                <form onsubmit="savePromoVideoDrive(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Judul Video Promo *</label>
+                        <input type="text" id="vid-input-title" required placeholder="Promo Paket Catering Minggu Ini" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Subjudul / Keterangan</label>
+                        <input type="text" id="vid-input-subtitle" placeholder="Gratis ongkir area kota..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Upload File Video (MP4/WebM ke Google Drive)</label>
+                        <input type="file" id="vid-input-file" accept="video/*" onchange="handlePromoVideoFileSelect(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Atau URL Video MP4 / Link Drive</label>
+                        <input type="url" id="vid-input-url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div class="md:col-span-2 flex justify-end">
+                        <button type="submit" id="btn-save-video" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">Simpan & Sinkronkan ke Google Drive</button>
+                    </div>
+                </form>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${state.promoVideos.map(v => `
+                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+                        <video src="${v.url}" controls class="w-full h-44 object-cover bg-black"></video>
+                        <div class="p-4 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-extrabold text-sm">${v.title}</div>
+                                <div class="text-[11px] text-emerald-700 font-mono">${v.videoDriveId ? 'Google Drive ID: ' + v.videoDriveId : 'URL Eksternal'}</div>
+                            </div>
+                            <button type="button" onclick="deletePromoVideo('${v.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    } else if (state.activeBoTab === 'cloud') {
+        title.textContent = 'Integrasi Google Spreadsheet & Google Drive';
+        area.innerHTML = `
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-extrabold text-base text-slate-900">Status Koneksi Cloud</h3>
+                        <p class="text-xs text-slate-500">Akun: <b>${state.cloud.email || '-'}</b> • Folder: <b>${state.cloud.folderName}</b></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="openGsheetDrivePopup()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Konfigurasi / Login Ulang</button>
+                        <button type="button" onclick="syncAllToCloud(true)" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Paksa Sinkronisasi Semua</button>
+                    </div>
+                </div>
+                ${state.cloud.spreadsheetUrl ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">Link Spreadsheet: <a href="${state.cloud.spreadsheetUrl}" target="_blank" class="font-bold text-emerald-700 underline">${state.cloud.spreadsheetUrl}</a></div>` : ''}
+            </div>
+        `;
+    }
+}
+
+async function updateOrderStatus(idx, newStatus) {
+    state.orders[idx].orderStatus = newStatus;
+    if (newStatus === 'Selesai') state.orders[idx].paymentStatus = 'Lunas';
+    saveLocalState();
+    await syncAllToCloud(false);
+    showToast('Status pesanan diperbarui & disinkronkan.', 'success');
+}
+
+// ============================================================================
+// CRUD MENU + AUTO UPLOAD GAMBAR KE GOOGLE DRIVE
+// ============================================================================
+function handleMenuImageFileSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        state.pendingMenuFile = { fileName: file.name, mimeType: file.type, base64: reader.result };
+        const prev = document.getElementById('menu-preview-img');
+        prev.src = reader.result;
+        prev.classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+}
+
+function openMenuFormModal(menuId = null) {
+    state.pendingMenuFile = null;
+    document.getElementById('menu-input-file').value = '';
+    const prev = document.getElementById('menu-preview-img');
+    prev.classList.add('hidden');
+
+    if (menuId) {
+        const m = state.menus.find(x => x.id === menuId);
+        document.getElementById('menu-modal-title').textContent = 'Edit Menu';
+        document.getElementById('edit-menu-id').value = m.id;
+        document.getElementById('menu-input-name').value = m.name;
+        document.getElementById('menu-input-category').value = m.category;
+        document.getElementById('menu-input-price').value = m.price;
+        document.getElementById('menu-input-status').value = m.status;
+        document.getElementById('menu-input-visible').checked = m.visible !== false;
+        document.getElementById('menu-input-image').value = m.image || '';
+        document.getElementById('menu-input-desc').value = m.desc || '';
+        if (m.image) { prev.src = m.image; prev.classList.remove('hidden'); }
+    } else {
+        document.getElementById('menu-modal-title').textContent = 'Tambah Menu Baru';
+        document.getElementById('edit-menu-id').value = '';
+        document.getElementById('menu-input-name').value = '';
+        document.getElementById('menu-input-price').value = '';
+        document.getElementById('menu-input-image').value = '';
+        document.getElementById('menu-input-desc').value = '';
+    }
+    const modal = document.getElementById('menu-form-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeMenuFormModal() {
+    document.getElementById('menu-form-modal').classList.add('hidden');
+    document.getElementById('menu-form-modal').classList.remove('flex');
+}
+
+async function saveMenuItem(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-save-menu');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan & Mengunggah ke Drive...';
+
+    try {
+        const editId = document.getElementById('edit-menu-id').value;
+        const id = editId || 'MN-' + Date.now().toString().slice(-5);
+        const existing = state.menus.find(m => m.id === id);
+
+        let imageUrl = document.getElementById('menu-input-image').value.trim();
+        let imageDriveId = existing ? (existing.imageDriveId || '') : '';
+
+        if (state.pendingMenuFile) {
+            imageUrl = state.pendingMenuFile.base64;
+        }
+
+        const menuObj = {
+            id,
+            name: document.getElementById('menu-input-name').value.trim(),
+            category: document.getElementById('menu-input-category').value,
+            price: Number(document.getElementById('menu-input-price').value),
+            status: document.getElementById('menu-input-status').value,
+            visible: document.getElementById('menu-input-visible').checked,
+            imageDriveId,
+            image: imageUrl,
+            desc: document.getElementById('menu-input-desc').value.trim()
+        };
+
+        // Unggah & sinkronkan otomatis ke folder Menu_Images Google Drive jika terhubung
+        if (state.cloud.connected && (state.pendingMenuFile || imageUrl)) {
+            const uploaded = await uploadMediaFileToDrive('menu_image', {
+                menu_id: menuObj.id,
+                name: menuObj.name,
+                category: menuObj.category,
+                price: menuObj.price,
+                status: menuObj.status,
+                visible: menuObj.visible ? 'TRUE' : 'FALSE',
+                image_drive_id: menuObj.imageDriveId,
+                image_url: menuObj.image,
+                desc: menuObj.desc
+            }, state.pendingMenuFile);
+
+            if (uploaded && uploaded.ok && uploaded.menu) {
+                menuObj.imageDriveId = uploaded.menu.image_drive_id || menuObj.imageDriveId;
+                menuObj.image = uploaded.menu.image_url || menuObj.image;
+            }
+        }
+
+        if (editId) {
+            const idx = state.menus.findIndex(m => m.id === editId);
+            state.menus[idx] = menuObj;
+        } else {
+            state.menus.unshift(menuObj);
+        }
+
+        saveLocalState();
+        closeMenuFormModal();
+        renderBoPage();
+        renderCustomerMenu();
+        showToast(state.cloud.connected ? 'Menu & gambar tersinkron ke Google Drive!' : 'Menu disimpan (Lokal).', 'success');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan & Sinkronkan Drive';
+    }
+}
+
+async function deleteMenuItem(id) {
+    state.menus = state.menus.filter(m => m.id !== id);
+    saveLocalState();
+    await syncAllToCloud(false);
+    renderBoPage();
+    renderCustomerMenu();
+    showToast('Menu dihapus.', 'info');
+}
+
+// ============================================================================
+// CRUD VIDEO PROMO + AUTO UPLOAD KE GOOGLE DRIVE
+// ============================================================================
+function handlePromoVideoFileSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        state.pendingVideoFile = { fileName: file.name, mimeType: file.type, base64: reader.result };
+    };
+    reader.readAsDataURL(file);
+}
+
+async function savePromoVideoDrive(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-save-video');
+    btn.disabled = true;
+    btn.textContent = 'Mengunggah Video ke Google Drive...';
+
+    try {
+        const id = 'VID-' + Date.now().toString().slice(-5);
+        const title = document.getElementById('vid-input-title').value.trim();
+        const subtitle = document.getElementById('vid-input-subtitle').value.trim();
+        let url = document.getElementById('vid-input-url').value.trim();
+        let videoDriveId = '';
+
+        if (state.pendingVideoFile) {
+            url = state.pendingVideoFile.base64;
+        }
+
+        if (!url) {
+            showToast('Pilih file video atau masukkan URL video.', 'warning');
+            return;
+        }
+
+        const vidObj = { id, title, subtitle, videoDriveId, url };
+
+        if (state.cloud.connected) {
+            const uploaded = await uploadMediaFileToDrive('promo_video', {
+                video_id: id,
+                title,
+                subtitle,
+                video_drive_id: '',
+                video_url: url,
+                active: 'TRUE',
+                order_index: state.promoVideos.length + 1
+            }, state.pendingVideoFile);
+
+            if (uploaded && uploaded.ok && uploaded.video) {
+                vidObj.videoDriveId = uploaded.video.video_drive_id || '';
+                vidObj.url = uploaded.video.video_url || url;
+            }
+        }
+
+        state.promoVideos.unshift(vidObj);
+        state.pendingVideoFile = null;
+        saveLocalState();
+        renderBoPage();
+        renderPromoVideo();
+        showToast(state.cloud.connected ? 'Video promo berhasil diunggah & disinkronkan ke Google Drive!' : 'Video promo ditambahkan.', 'success');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan & Sinkronkan ke Google Drive';
+    }
+}
+
+async function deletePromoVideo(id) {
+    state.promoVideos = state.promoVideos.filter(v => v.id !== id);
+    saveLocalState();
+    await syncAllToCloud(false);
+    renderBoPage();
+    renderPromoVideo();
+    showToast('Video promo dihapus.', 'info');
+}
+
+// ============================================================================
+// KASIR POS CEPAT
+// ============================================================================
+function openPosQuickOrderModal() {
+    state.posCart = {};
+    const sel = document.getElementById('pos-menu-selector');
+    sel.innerHTML = state.menus.filter(m => m.status === 'Tersedia').map(m => `
+        <div class="p-3 flex items-center justify-between text-xs">
+            <div><b>${m.name}</b><div class="text-slate-500">${formatRupiah(m.price)}</div></div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="adjustPosQty('${m.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold">-</button>
+                <span id="pos-qty-${m.id}" class="font-bold w-4 text-center">0</span>
+                <button type="button" onclick="adjustPosQty('${m.id}', 1)" class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold">+</button>
+            </div>
+        </div>
+    `).join('');
+    document.getElementById('pos-total-display').textContent = 'Rp 0';
+    const modal = document.getElementById('pos-order-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closePosQuickOrderModal() {
+    document.getElementById('pos-order-modal').classList.add('hidden');
+    document.getElementById('pos-order-modal').classList.remove('flex');
+}
+
+function adjustPosQty(id, delta) {
+    state.posCart[id] = Math.max(0, (state.posCart[id] || 0) + delta);
+    document.getElementById('pos-qty-' + id).textContent = state.posCart[id];
+    const total = Object.entries(state.posCart).reduce((sum, [mid, q]) => {
+        const m = state.menus.find(x => x.id === mid);
+        return sum + (m ? m.price * q : 0);
+    }, 0);
+    document.getElementById('pos-total-display').textContent = formatRupiah(total);
+}
+
+async function submitPosOrder() {
+    const items = Object.entries(state.posCart)
+        .filter(([, q]) => q > 0)
+        .map(([mid, q]) => {
+            const m = state.menus.find(x => x.id === mid);
+            return { id: m.id, name: m.name, price: m.price, qty: q };
+        });
+    if (!items.length) {
+        showToast('Pilih minimal 1 menu.', 'warning');
+        return;
+    }
+    const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+    const order = {
+        invoiceId: 'POS-' + Date.now().toString().slice(-6),
+        date: new Date().toISOString(),
+        customerName: document.getElementById('pos-cust-name').value.trim() || 'Walk-In',
+        customerPhone: document.getElementById('pos-cust-phone').value.trim() || '-',
+        deliveryMethod: 'Ambil di Tempat (Pickup)',
+        address: '-',
+        orderType: document.getElementById('pos-order-type').value,
+        poSchedule: '-',
+        paymentMethod: document.getElementById('pos-pay-method').value,
+        paymentStatus: 'Lunas',
+        orderStatus: 'Diproses',
+        note: 'Input POS Kasir',
+        items,
+        total,
+        cashier: state.currentUser ? state.currentUser.name : 'Kasir'
+    };
+    state.orders.unshift(order);
+    saveLocalState();
+    await syncAllToCloud(false);
+    closePosQuickOrderModal();
+    renderBoPage();
+    openInvoiceModal(order);
+}
+
+// ============================================================================
+// INISIALISASI APLIKASI SAAT PERTAMA KALI DIMUAT
+// ============================================================================
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('year-now').textContent = new Date().getFullYear();
+    document.getElementById('hero-wa-display').textContent = state.settings.whatsappDisplay;
+    renderPromoVideo();
+    renderCustomerMenu();
+    updateCartUI();
+    checkInitialCloudConnection();
+});
+</script>
+</body>
+</html>
