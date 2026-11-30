@@ -2874,6 +2874,13 @@
                                 <input type="file" accept="image/*" onchange="handleQrisUpload(event)" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-600 file:text-white">
                             </div>
                         </div>
+
+                        <div class="pt-1">
+                            <button type="button" onclick="saveQrisAndWaSettings()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Simpan Pengaturan QRIS &amp; WA</span>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Pengaturan Video Promosi & Password Admin -->
@@ -3131,6 +3138,16 @@
 
             saveState();
             showToast('Semua pengaturan WA Order, QRIS, Video Promo & Admin berhasil disimpan!', 'success');
+        }
+
+        function saveQrisAndWaSettings() {
+            appState.settings.whatsappNumber = document.getElementById('set-wa-number').value.trim() || '085843810105';
+            appState.settings.bankName = document.getElementById('set-bank-name').value.trim();
+            appState.settings.bankAccount = document.getElementById('set-bank-acc').value.trim();
+            appState.settings.bankHolder = document.getElementById('set-bank-holder').value.trim();
+
+            saveState();
+            showToast('Pengaturan Nomor Rekening / ID QRIS & WhatsApp berhasil disimpan!', 'success');
         }
 
         // -------------------- TAB 8: DATABASE & GOOGLE SPREADSHEET --------------------
