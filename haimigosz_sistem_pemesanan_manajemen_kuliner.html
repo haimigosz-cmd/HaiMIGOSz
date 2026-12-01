@@ -53,26 +53,7 @@
     <!-- NOTIFIKASI TOAST -->
     <div id="toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 max-w-xs sm:max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- MODAL DIALOG KUSTOM -->
-    <div id="custom-dialog" class="fixed inset-0 z-[115] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in border border-slate-100">
-            <div class="flex items-start gap-4">
-                <div id="dialog-icon" class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0 text-xl">
-                    <i class="fa-solid fa-circle-info"></i>
-                </div>
-                <div class="flex-1">
-                    <h3 id="dialog-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
-                    <p id="dialog-message" class="text-sm text-slate-600 mt-1 leading-relaxed">Pesan dialog.</p>
-                </div>
-            </div>
-            <div id="dialog-actions" class="mt-6 flex justify-end gap-2">
-                <button id="dialog-cancel" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Batal</button>
-                <button id="dialog-confirm" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 shadow-sm transition">Ya, Lanjutkan</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== POP-UP OTOMATIS: SAMBUNGKAN GOOGLE SPREADSHEET & DRIVE ==================== -->
+    <!-- ==================== POP-UP OTOMATIS: SAMBUNGKAN GOOGLE SPREADSHEET & DRIVE (ADMIN ONLY) ==================== -->
     <div id="gsheet-drive-popup-modal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl my-auto fade-in border border-slate-200 space-y-5">
             <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
@@ -81,12 +62,12 @@
                         <i class="fa-brands fa-google-drive"></i>
                     </div>
                     <div>
-                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wider">Database Belum Tersambung</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wider">Khusus Admin</span>
                         <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Hubungkan Google Spreadsheet & Google Drive</h3>
                         <p class="text-xs text-slate-500">Login Google Drive, buat file Spreadsheet beserta seluruh kolomnya, dan sinkronkan folder gambar menu & video promo.</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeGsheetDrivePopup()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Tutup sementara">
+                <button type="button" onclick="closeGsheetDrivePopup()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0" title="Tutup">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -192,7 +173,7 @@
 
             <!-- Tombol Aksi -->
             <div id="popup-gsheet-actions" class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
-                <button type="button" onclick="closeGsheetDrivePopup()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">Lewati Sementara (Mode Lokal)</button>
+                <button type="button" onclick="closeGsheetDrivePopup()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">Tutup</button>
                 <button type="button" id="btn-run-popup-gsheet-setup" onclick="runPopupGsheetAndDriveSetup()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center gap-2 transition">
                     <i class="fa-brands fa-google-drive"></i>
                     <span>Buat File Spreadsheet & Sinkronkan Drive Sekarang</span>
@@ -215,26 +196,27 @@
                             <span class="font-extrabold text-xl tracking-tight text-slate-900">HaiMIGOSz</span>
                             <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-brand-100 text-brand-700 rounded-md">Kitchen</span>
                         </div>
-                        <p class="text-[11px] text-slate-500 leading-none hidden sm:block">Pesan Makanan Lezat & Pre-Order</p>
+                        <p class="text-[11px] text-slate-500 leading-none hidden sm:block">Pesan Pre-Order & Kuliner Pilihan</p>
                     </div>
                 </div>
 
+                <!-- Mode Order: Default Pre-Order (PO), Order Biasa Non-Aktif Jika Tidak Diaktifkan Admin -->
                 <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70">
-                    <button type="button" onclick="setOrderType('Biasa')" id="btn-mode-biasa" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-brand-600 shadow-sm flex items-center gap-1.5">
-                        <i class="fa-solid fa-bolt text-amber-500"></i>
-                        <span>Order Biasa</span>
-                    </button>
-                    <button type="button" onclick="setOrderType('PO')" id="btn-mode-po" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+                    <button type="button" onclick="setOrderType('PO')" id="btn-mode-po" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-600 shadow-sm flex items-center gap-1.5">
                         <i class="fa-regular fa-calendar-check text-indigo-500"></i>
                         <span>Pre-Order (PO)</span>
+                    </button>
+                    <button type="button" onclick="setOrderType('Biasa')" id="btn-mode-biasa" disabled title="Order Biasa sedang non-aktif (diatur oleh Admin)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-400 cursor-not-allowed opacity-60 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-slate-400" id="icon-mode-biasa"></i>
+                        <span>Order Biasa</span>
                     </button>
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <!-- Indikator Status Cloud Google Drive / Spreadsheet -->
-                    <button type="button" onclick="openGsheetDrivePopup()" id="header-cloud-status-btn" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition" title="Status Koneksi Google Spreadsheet & Drive">
+                    <!-- Menu / Tombol Google Drive: Tersembunyi untuk non-admin, aktif hanya saat login Admin -->
+                    <button type="button" onclick="openGsheetDrivePopup()" id="header-cloud-status-btn" class="hidden px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold items-center gap-1.5 transition" title="Menu Google Drive (Khusus Admin)">
                         <i class="fa-brands fa-google-drive"></i>
-                        <span class="hidden sm:inline" id="header-cloud-status-text">Sambungkan Drive</span>
+                        <span class="hidden sm:inline" id="header-cloud-status-text">Google Drive</span>
                     </button>
                     <button type="button" onclick="openCustomerHistoryModal()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition relative" title="Pesanan Saya">
                         <i class="fa-solid fa-receipt text-base"></i>
@@ -255,15 +237,15 @@
                 <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-800 to-brand-950 text-white rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden shadow-xl">
                     <div class="absolute -right-10 -top-10 w-44 h-44 bg-brand-500/20 rounded-full blur-2xl pointer-events-none"></div>
                     <div class="relative z-10">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-xs font-semibold text-brand-300 mb-3">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>Buka • Siap Antar & Ambil di Tempat</span>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 text-xs font-semibold text-indigo-300 mb-3">
+                            <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+                            <span>Mode Default: Pre-Order (PO)</span>
                         </div>
                         <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">
                             Nikmati Sajian Spesial <span class="text-brand-400">HaiMIGOSz</span> Setiap Hari!
                         </h1>
                         <p class="text-slate-300 text-xs sm:text-sm mt-2.5 leading-relaxed">
-                            Pesan langsung untuk pengiriman cepat (<b>Order Biasa</b>) atau jadwalkan acara spesialmu dengan fitur <b>Pre-Order (PO)</b>. Bayar mudah via <b>QRIS</b> atau <b>Tunai</b>.
+                            Jadwalkan pesananmu dengan mudah melalui <b>Pre-Order (PO)</b> sesuai tanggal & jam yang diinginkan. Bayar nyaman via <b>QRIS</b> atau <b>Tunai</b>.
                         </p>
                     </div>
                     <div class="relative z-10 mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
@@ -314,15 +296,15 @@
                 </div>
             </div>
 
-            <div id="po-info-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3">
+            <div id="po-info-banner" class="mt-4 p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0"><i class="fa-regular fa-calendar-check"></i></div>
                     <div>
                         <p class="text-xs sm:text-sm font-bold text-indigo-950">Mode Pre-Order (PO) Aktif</p>
-                        <p class="text-xs text-indigo-700">Anda dapat memilih tanggal & jam pengiriman/pengambilan saat checkout.</p>
+                        <p class="text-xs text-indigo-700">Pilih tanggal & jam pengiriman/pengambilan saat checkout.</p>
                     </div>
                 </div>
-                <button type="button" onclick="setOrderType('Biasa')" class="text-xs font-bold text-indigo-700 hover:underline shrink-0">Ganti Biasa</button>
+                <span id="regular-order-status-badge" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-600 text-[11px] font-bold shrink-0">Order Biasa Non-Aktif</span>
             </div>
 
             <div id="customer-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 mt-5"></div>
@@ -337,7 +319,7 @@
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center font-extrabold text-sm" id="mobile-cart-count">0</div>
                     <div class="text-left">
-                        <div class="text-[11px] text-slate-300 font-medium">Total Pesanan (<span id="mobile-cart-type">Biasa</span>)</div>
+                        <div class="text-[11px] text-slate-300 font-medium">Total Pesanan (<span id="mobile-cart-type">PO</span>)</div>
                         <div class="text-base font-extrabold text-white" id="mobile-cart-total">Rp 0</div>
                     </div>
                 </div>
@@ -374,17 +356,17 @@
             <div id="checkout-form-section" class="space-y-4 pt-4 border-t border-slate-200">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Detail Pemesanan</h3>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" onclick="setOrderType('Biasa')" id="checkout-type-biasa" class="p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left transition">
-                        <div class="flex items-center justify-between"><span class="font-bold text-sm text-brand-700">Order Biasa</span><i class="fa-solid fa-bolt text-brand-600"></i></div>
-                        <p class="text-[11px] text-slate-600 mt-0.5">Langsung diproses hari ini</p>
+                    <button type="button" onclick="setOrderType('PO')" id="checkout-type-po" class="p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 text-left transition">
+                        <div class="flex items-center justify-between"><span class="font-bold text-sm text-indigo-800">Pre-Order (PO)</span><i class="fa-regular fa-calendar-check text-indigo-600"></i></div>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Jadwalkan tanggal & jam</p>
                     </button>
-                    <button type="button" onclick="setOrderType('PO')" id="checkout-type-po" class="p-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-left transition">
-                        <div class="flex items-center justify-between"><span class="font-bold text-sm text-slate-800">Pre-Order (PO)</span><i class="fa-regular fa-calendar-check text-indigo-600"></i></div>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Jadwalkan tanggal & jam</p>
+                    <button type="button" onclick="setOrderType('Biasa')" id="checkout-type-biasa" disabled class="p-3 rounded-xl border-2 border-slate-200 bg-slate-100/70 opacity-60 cursor-not-allowed text-left transition">
+                        <div class="flex items-center justify-between"><span class="font-bold text-sm text-slate-400">Order Biasa</span><i class="fa-solid fa-bolt text-slate-400"></i></div>
+                        <p class="text-[11px] text-slate-400 mt-0.5" id="checkout-biasa-sub">Non-aktif oleh Admin</p>
                     </button>
                 </div>
 
-                <div id="po-schedule-fields" class="hidden p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-3">
+                <div id="po-schedule-fields" class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-3">
                     <div class="text-xs font-bold text-indigo-900 flex items-center gap-1.5"><i class="fa-solid fa-clock"></i> Jadwal Pengambilan / Pengiriman PO</div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
@@ -541,7 +523,7 @@
                 <div class="w-9 h-9 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold"><i class="fa-solid fa-user"></i></div>
                 <div class="overflow-hidden">
                     <div id="bo-user-name" class="text-sm font-bold text-white truncate">Administrator</div>
-                    <div id="bo-db-indicator" class="text-[10px] text-emerald-400 flex items-center gap-1 cursor-pointer" onclick="openGsheetDrivePopup()">
+                    <div id="bo-db-indicator" class="text-[10px] text-emerald-400 flex items-center gap-1 cursor-pointer" onclick="if(isAdminLoggedIn()) openGsheetDrivePopup()">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                         <span id="bo-db-status-text">DB Lokal Aktif</span>
                     </div>
@@ -549,7 +531,7 @@
             </div>
             <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" id="bo-nav-menu"></nav>
             <div class="p-3 border-t border-slate-800 space-y-2">
-                <button type="button" onclick="syncAllToCloud(true)" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                <button type="button" id="bo-sync-drive-btn" onclick="syncAllToCloud(true)" class="hidden w-full py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold items-center justify-center gap-2 transition">
                     <i class="fa-brands fa-google-drive"></i><span>Sinkronkan ke Drive & Sheet</span>
                 </button>
                 <button type="button" onclick="switchToCustomerView()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
@@ -570,7 +552,7 @@
                     <h1 id="bo-page-title" class="font-extrabold text-lg sm:text-xl text-slate-900">Dashboard Statistik</h1>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="openGsheetDrivePopup()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition">
+                    <button type="button" id="bo-header-drive-btn" onclick="openGsheetDrivePopup()" class="hidden px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold items-center gap-1.5 transition">
                         <i class="fa-brands fa-google-drive"></i><span class="hidden sm:inline">Cloud Drive</span>
                     </button>
                     <button type="button" onclick="openPosQuickOrderModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
@@ -663,8 +645,8 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tipe Order</label>
                     <select id="pos-order-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                        <option value="Biasa">Order Biasa</option>
                         <option value="PO">Pre-Order (PO)</option>
+                        <option value="Biasa">Order Biasa</option>
                     </select>
                 </div>
                 <div>
@@ -721,7 +703,8 @@ const DEFAULT_SETTINGS = {
     bankNumber: '085843810105',
     bankHolder: 'HaiMIGOSz Kuliner',
     adminUser: 'admin',
-    adminPass: 'admin123'
+    adminPass: 'admin123',
+    regularOrderEnabled: false // Default non-aktif; diaktifkan oleh Admin
 };
 
 let state = {
@@ -743,10 +726,10 @@ let state = {
     promoVideos: JSON.parse(localStorage.getItem(STORAGE_KEYS.VIDEOS) || 'null') || DEFAULT_VIDEOS,
     orders: JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]'),
     staff: JSON.parse(localStorage.getItem(STORAGE_KEYS.STAFF) || 'null') || DEFAULT_STAFF,
-    settings: JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null') || DEFAULT_SETTINGS,
+    settings: { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null') || {}) },
     mediaAssets: JSON.parse(localStorage.getItem(STORAGE_KEYS.MEDIA_ASSETS) || '[]'),
     cart: [],
-    orderType: 'Biasa',
+    orderType: 'PO', // Default Pre-Order (PO)
     paymentMethod: 'Tunai',
     selectedCategory: 'Semua',
     activeVideoIdx: 0,
@@ -757,6 +740,10 @@ let state = {
     pendingVideoFile: null,
     posCart: {}
 };
+
+function isAdminLoggedIn() {
+    return !!(state.currentUser && state.currentUser.role === 'admin');
+}
 
 function saveLocalState() {
     localStorage.setItem(STORAGE_KEYS.CLOUD, JSON.stringify(state.cloud));
@@ -788,20 +775,137 @@ function showToast(msg, type = 'info') {
 }
 
 // ============================================================================
-// DETEKSI KONEKSI DATABASE & WIZARD GOOGLE SPREADSHEET + GOOGLE DRIVE
+// KONTROL MODE ORDER: DEFAULT PRE-ORDER (PO) & ORDER BIASA OLEH ADMIN
+// ============================================================================
+function applyRegularOrderAccessUI() {
+    const enabled = !!state.settings.regularOrderEnabled;
+    if (!enabled && state.orderType === 'Biasa') {
+        state.orderType = 'PO';
+    }
+
+    const headerBiasaBtn = document.getElementById('btn-mode-biasa');
+    const headerBiasaIcon = document.getElementById('icon-mode-biasa');
+    const checkoutBiasaBtn = document.getElementById('checkout-type-biasa');
+    const checkoutBiasaSub = document.getElementById('checkout-biasa-sub');
+    const statusBadge = document.getElementById('regular-order-status-badge');
+
+    if (headerBiasaBtn) {
+        headerBiasaBtn.disabled = !enabled;
+        headerBiasaBtn.title = enabled ? 'Ganti ke Mode Order Biasa' : 'Order Biasa sedang non-aktif (diatur oleh Admin)';
+        if (!enabled) {
+            headerBiasaBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-400 cursor-not-allowed opacity-60 flex items-center gap-1.5';
+            if (headerBiasaIcon) headerBiasaIcon.className = 'fa-solid fa-bolt text-slate-400';
+        } else {
+            if (headerBiasaIcon) headerBiasaIcon.className = 'fa-solid fa-bolt text-amber-500';
+        }
+    }
+
+    if (checkoutBiasaBtn) {
+        checkoutBiasaBtn.disabled = !enabled;
+        if (!enabled) {
+            checkoutBiasaBtn.className = 'p-3 rounded-xl border-2 border-slate-200 bg-slate-100/70 opacity-60 cursor-not-allowed text-left transition';
+            checkoutBiasaBtn.innerHTML = `
+                <div class="flex items-center justify-between"><span class="font-bold text-sm text-slate-400">Order Biasa</span><i class="fa-solid fa-bolt text-slate-400"></i></div>
+                <p class="text-[11px] text-slate-400 mt-0.5" id="checkout-biasa-sub">Non-aktif oleh Admin</p>
+            `;
+        } else {
+            checkoutBiasaBtn.className = state.orderType === 'Biasa'
+                ? 'p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left transition'
+                : 'p-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-left transition';
+            checkoutBiasaBtn.innerHTML = `
+                <div class="flex items-center justify-between"><span class="font-bold text-sm text-brand-700">Order Biasa</span><i class="fa-solid fa-bolt text-brand-600"></i></div>
+                <p class="text-[11px] text-slate-600 mt-0.5" id="checkout-biasa-sub">Langsung diproses hari ini</p>
+            `;
+        }
+    }
+
+    if (statusBadge) {
+        if (enabled) {
+            statusBadge.textContent = 'Order Biasa Aktif';
+            statusBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold shrink-0';
+        } else {
+            statusBadge.textContent = 'Order Biasa Non-Aktif';
+            statusBadge.className = 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-600 text-[11px] font-bold shrink-0';
+        }
+    }
+
+    syncOrderTypeVisuals();
+}
+
+function syncOrderTypeVisuals() {
+    const isPo = state.orderType === 'PO';
+    const biasEnabled = !!state.settings.regularOrderEnabled;
+
+    const btnPo = document.getElementById('btn-mode-po');
+    const btnBiasa = document.getElementById('btn-mode-biasa');
+    const cPo = document.getElementById('checkout-type-po');
+    const cBiasa = document.getElementById('checkout-type-biasa');
+
+    if (btnPo) {
+        btnPo.className = isPo
+            ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-600 shadow-sm flex items-center gap-1.5'
+            : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+    }
+
+    if (btnBiasa && biasEnabled) {
+        btnBiasa.className = !isPo
+            ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-brand-600 shadow-sm flex items-center gap-1.5'
+            : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+    }
+
+    if (cPo) {
+        cPo.className = isPo
+            ? 'p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 text-left transition'
+            : 'p-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-left transition';
+    }
+
+    if (cBiasa && biasEnabled) {
+        cBiasa.className = !isPo
+            ? 'p-3 rounded-xl border-2 border-brand-600 bg-brand-50/60 text-left transition'
+            : 'p-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-left transition';
+    }
+
+    const poBanner = document.getElementById('po-info-banner');
+    const poFields = document.getElementById('po-schedule-fields');
+    const mobileType = document.getElementById('mobile-cart-type');
+    if (poBanner) poBanner.classList.toggle('hidden', !isPo);
+    if (poFields) poFields.classList.toggle('hidden', !isPo);
+    if (mobileType) mobileType.textContent = state.orderType;
+}
+
+function setOrderType(type) {
+    if (type === 'Biasa' && !state.settings.regularOrderEnabled) {
+        showToast('Order Biasa sedang non-aktif. Hanya Pre-Order (PO) yang tersedia.', 'warning');
+        state.orderType = 'PO';
+        syncOrderTypeVisuals();
+        return;
+    }
+    state.orderType = type;
+    syncOrderTypeVisuals();
+}
+
+async function toggleRegularOrderByAdmin(enabled) {
+    if (!isAdminLoggedIn()) {
+        showToast('Hanya Admin yang dapat mengubah status Order Biasa.', 'error');
+        return;
+    }
+    state.settings.regularOrderEnabled = !!enabled;
+    if (!state.settings.regularOrderEnabled && state.orderType === 'Biasa') {
+        state.orderType = 'PO';
+    }
+    saveLocalState();
+    applyRegularOrderAccessUI();
+    await syncAllToCloud(false);
+    showToast(enabled ? 'Order Biasa diaktifkan untuk pelanggan!' : 'Order Biasa dinonaktifkan (Default PO).', 'success');
+}
+
+// ============================================================================
+// DETEKSI KONEKSI DATABASE & WIZARD GOOGLE SPREADSHEET + GOOGLE DRIVE (ADMIN)
 // ============================================================================
 async function checkInitialCloudConnection() {
     updateCloudStatusIndicators();
 
-    // Jika belum tersambung saat pertama menjalankan aplikasi -> otomatis tampilkan pop-up
-    if (!state.cloud.connected || (!state.cloud.spreadsheetId && !state.cloud.webhookUrl)) {
-        setTimeout(() => {
-            openGsheetDrivePopup(true);
-        }, 350);
-        return;
-    }
-
-    // Jika sudah tersambung dengan webhook, tarik pembaruan terbaru dari Google Spreadsheet
+    // Tarik pembaruan terbaru dari Google Spreadsheet jika webhook sudah dikonfigurasi
     if (state.cloud.webhookUrl) {
         try {
             const res = await fetch(state.cloud.webhookUrl + '?action=pull_all');
@@ -813,9 +917,19 @@ async function checkInitialCloudConnection() {
             console.warn('Gagal menarik sinkronisasi awal:', err);
         }
     }
+
+    // Pop-up otomatis hanya jika login sebagai Admin dan belum tersambung
+    if (isAdminLoggedIn() && (!state.cloud.connected || (!state.cloud.spreadsheetId && !state.cloud.webhookUrl))) {
+        setTimeout(() => {
+            openGsheetDrivePopup(true);
+        }, 350);
+    }
 }
 
 function mergePulledCloudData(data) {
+    if (data.settings && typeof data.settings.regularOrderEnabled === 'boolean') {
+        state.settings.regularOrderEnabled = data.settings.regularOrderEnabled;
+    }
     if (Array.isArray(data.menus) && data.menus.length > 0) {
         state.menus = data.menus.map(m => ({
             id: m.menu_id,
@@ -861,19 +975,55 @@ function mergePulledCloudData(data) {
         state.mediaAssets = data.mediaAssets;
     }
     saveLocalState();
+    applyRegularOrderAccessUI();
     renderCustomerMenu();
     renderPromoVideo();
 }
 
 function updateCloudStatusIndicators() {
+    const adminActive = isAdminLoggedIn();
     const btn = document.getElementById('header-cloud-status-btn');
     const txt = document.getElementById('header-cloud-status-text');
+    const boHeaderBtn = document.getElementById('bo-header-drive-btn');
+    const boSyncBtn = document.getElementById('bo-sync-drive-btn');
     const boTxt = document.getElementById('bo-db-status-text');
     const boInd = document.getElementById('bo-db-indicator');
 
+    // Menu/tombol Google Drive hanya aktif jika login Admin
+    if (!adminActive) {
+        if (btn) {
+            btn.classList.add('hidden');
+            btn.classList.remove('flex');
+        }
+        if (boHeaderBtn) {
+            boHeaderBtn.classList.add('hidden');
+            boHeaderBtn.classList.remove('flex');
+        }
+        if (boSyncBtn) {
+            boSyncBtn.classList.add('hidden');
+            boSyncBtn.classList.remove('flex');
+        }
+        if (boTxt) {
+            boTxt.textContent = 'Akses Drive Khusus Admin';
+            boInd.className = 'text-[10px] text-slate-400 flex items-center gap-1';
+        }
+        return;
+    }
+
+    if (boHeaderBtn) {
+        boHeaderBtn.classList.remove('hidden');
+        boHeaderBtn.classList.add('flex');
+    }
+    if (boSyncBtn) {
+        boSyncBtn.classList.remove('hidden');
+        boSyncBtn.classList.add('flex');
+    }
+
     if (state.cloud.connected) {
         if (btn) {
-            btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition';
+            btn.classList.remove('hidden');
+            btn.classList.add('flex');
+            btn.className = 'flex px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold items-center gap-1.5 transition';
             txt.textContent = 'Google Drive Aktif';
         }
         if (boTxt) {
@@ -882,7 +1032,9 @@ function updateCloudStatusIndicators() {
         }
     } else {
         if (btn) {
-            btn.className = 'px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition animate-pulse';
+            btn.classList.remove('hidden');
+            btn.classList.add('flex');
+            btn.className = 'flex px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold items-center gap-1.5 transition';
             txt.textContent = 'Sambungkan Drive';
         }
         if (boTxt) {
@@ -893,6 +1045,11 @@ function updateCloudStatusIndicators() {
 }
 
 function openGsheetDrivePopup(isAutoStartup = false) {
+    if (!isAdminLoggedIn()) {
+        showToast('Menu Google Drive hanya aktif saat login sebagai Admin.', 'warning');
+        return;
+    }
+
     const modal = document.getElementById('gsheet-drive-popup-modal');
     document.getElementById('popup-gsheet-email').value = state.cloud.email || '';
     document.getElementById('popup-google-client-id').value = state.cloud.clientId || '';
@@ -920,6 +1077,11 @@ function closeGsheetDrivePopup() {
 }
 
 function triggerGoogleDriveLogin() {
+    if (!isAdminLoggedIn()) {
+        showToast('Akses ditolak. Hanya Admin yang dapat login Google Drive.', 'error');
+        return;
+    }
+
     const email = document.getElementById('popup-gsheet-email').value.trim();
     const clientId = document.getElementById('popup-google-client-id').value.trim();
 
@@ -932,7 +1094,6 @@ function triggerGoogleDriveLogin() {
     state.cloud.email = email;
     state.cloud.clientId = clientId;
 
-    // Jika Google OAuth Client ID diisi, gunakan Google Identity Services OAuth2 Token Client asli
     if (clientId && window.google && google.accounts && google.accounts.oauth2) {
         const tokenClient = google.accounts.oauth2.initTokenClient({
             client_id: clientId,
@@ -953,7 +1114,6 @@ function triggerGoogleDriveLogin() {
         return;
     }
 
-    // Fallback sesi akun untuk integrasi Google Apps Script Web App
     const badge = document.getElementById('google-auth-badge');
     badge.textContent = 'Akun Siap: ' + email;
     badge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold';
@@ -975,6 +1135,11 @@ function setPopupProgress(pct, msg) {
 }
 
 async function runPopupGsheetAndDriveSetup() {
+    if (!isAdminLoggedIn()) {
+        showToast('Hanya Admin yang dapat melakukan setup Google Drive.', 'error');
+        return;
+    }
+
     const email = document.getElementById('popup-gsheet-email').value.trim();
     const folderName = document.getElementById('popup-gsheet-folder').value.trim() || 'HaiMIGOSz_Database';
     const webhookUrl = document.getElementById('popup-gsheet-webhook').value.trim();
@@ -997,10 +1162,8 @@ async function runPopupGsheetAndDriveSetup() {
 
     try {
         if (state.cloud.accessToken && !webhookUrl) {
-            // MODE 1: DIRECT GOOGLE DRIVE & SHEETS REST API MENGGUNAKAN OAUTH TOKEN
             await setupViaDirectGoogleRestApi(email, folderName, clientId);
         } else {
-            // MODE 2: GOOGLE APPS SCRIPT WEB APP (MEMBUAT FOLDER, SPREADSHEET, KOLOM & SINKRONISASI MEDIA)
             setPopupProgress(35, `Membuat folder Google Drive: <b>${folderName}</b>, <b>Menu_Images</b>, & <b>Promo_Videos</b>...`);
             const res = await fetch(webhookUrl, {
                 method: 'POST',
@@ -1092,12 +1255,10 @@ async function setupViaDirectGoogleRestApi(email, folderName, clientId) {
     const ssData = await ssRes.json();
     const spreadsheetId = ssData.spreadsheetId;
 
-    // Pindahkan file Spreadsheet ke folder utama di Google Drive
     await fetch(`https://www.googleapis.com/drive/v3/files/${spreadsheetId}?addParents=${rootFolderId}&removeParents=root`, {
         method: 'PATCH', headers
     });
 
-    // Tulis seluruh header kolom tanpa ada yang terlewat
     const headerUpdates = [
         { range: 'Orders!A1:P1', values: [['invoice_id', 'date', 'customer_name', 'customer_phone', 'delivery_method', 'address', 'order_type', 'po_schedule', 'payment_method', 'payment_status', 'order_status', 'note', 'items_json', 'total', 'cashier', 'synced_at']] },
         { range: 'Menus!A1:J1', values: [['menu_id', 'name', 'category', 'price', 'status', 'visible', 'image_drive_id', 'image_url', 'desc', 'updated_at']] },
@@ -1139,7 +1300,7 @@ function confirmAndContinueGsheetPopup() {
 // ============================================================================
 async function syncAllToCloud(showNotification = false) {
     if (!state.cloud.connected) {
-        if (showNotification) openGsheetDrivePopup();
+        if (showNotification && isAdminLoggedIn()) openGsheetDrivePopup();
         return;
     }
     try {
@@ -1169,9 +1330,8 @@ async function syncAllToCloud(showNotification = false) {
 }
 
 async function uploadMediaFileToDrive(kind, metaObj, fileData) {
-    if (!state.cloud.connected) return null;
+    if (!state.cloud.connected || !isAdminLoggedIn()) return null;
 
-    // 1. Jika menggunakan Google Apps Script Web App
     if (state.cloud.webhookUrl) {
         const res = await fetch(state.cloud.webhookUrl, {
             method: 'POST',
@@ -1186,7 +1346,6 @@ async function uploadMediaFileToDrive(kind, metaObj, fileData) {
         return await res.json();
     }
 
-    // 2. Jika menggunakan Direct Google Drive REST API (OAuth Token)
     if (state.cloud.accessToken && fileData && fileData.base64) {
         const folderId = kind === 'promo_video' ? state.cloud.vidFolderId : state.cloud.imgFolderId;
         const parts = fileData.base64.split(',');
@@ -1291,7 +1450,7 @@ function renderCustomerMenu() {
                 <div class="relative h-44 bg-slate-100 overflow-hidden">
                     <img src="${m.image || 'https://placehold.co/600x400?text=HaiMIGOSz'}" onerror="this.src='https://placehold.co/600x400?text=HaiMIGOSz'" alt="${m.name}" class="w-full h-full object-cover ${isHabis ? 'grayscale opacity-60' : ''}">
                     <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-sm text-white text-[10px] font-bold">${m.category}</span>
-                    ${m.imageDriveId ? `<span class="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-emerald-600/90 text-white text-[9px] font-bold" title="Tersinkron Google Drive"><i class="fa-brands fa-google-drive"></i></span>` : ''}
+                    ${isAdminLoggedIn() && m.imageDriveId ? `<span class="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-emerald-600/90 text-white text-[9px] font-bold" title="Tersinkron Google Drive"><i class="fa-brands fa-google-drive"></i></span>` : ''}
                     ${isHabis ? `<div class="absolute inset-0 bg-slate-900/50 flex items-center justify-center"><span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold uppercase">Stok Habis</span></div>` : ''}
                 </div>
                 <div class="p-4 flex-1 flex flex-col justify-between">
@@ -1323,16 +1482,6 @@ function renderCustomerMenu() {
 function selectCategory(cat) {
     state.selectedCategory = cat;
     renderCustomerMenu();
-}
-
-function setOrderType(type) {
-    state.orderType = type;
-    const isPo = type === 'PO';
-    document.getElementById('btn-mode-biasa').className = !isPo ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-brand-600 shadow-sm flex items-center gap-1.5' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
-    document.getElementById('btn-mode-po').className = isPo ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-600 shadow-sm flex items-center gap-1.5' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
-    document.getElementById('po-info-banner').classList.toggle('hidden', !isPo);
-    document.getElementById('po-schedule-fields').classList.toggle('hidden', !isPo);
-    document.getElementById('mobile-cart-type').textContent = type;
 }
 
 function setPaymentMethod(method) {
@@ -1410,6 +1559,7 @@ function toggleCartDrawer(open) {
     const drawer = document.getElementById('cart-drawer');
     const backdrop = document.getElementById('cart-drawer-backdrop');
     if (open) {
+        applyRegularOrderAccessUI();
         document.getElementById('checkout-qris-img').src = state.settings.qrisImage;
         document.getElementById('checkout-bank-name').textContent = state.settings.bankName;
         document.getElementById('checkout-bank-number').textContent = state.settings.bankNumber;
@@ -1432,6 +1582,13 @@ async function processCheckout() {
         showToast('Keranjang belanja masih kosong!', 'warning');
         return;
     }
+    if (state.orderType === 'Biasa' && !state.settings.regularOrderEnabled) {
+        showToast('Order Biasa sedang non-aktif. Silakan gunakan Pre-Order (PO).', 'warning');
+        state.orderType = 'PO';
+        applyRegularOrderAccessUI();
+        return;
+    }
+
     const name = document.getElementById('cust-name').value.trim();
     const phone = document.getElementById('cust-phone').value.trim();
     const delivery = document.getElementById('cust-delivery').value;
@@ -1481,7 +1638,6 @@ async function processCheckout() {
     state.orders.unshift(order);
     saveLocalState();
 
-    // Sinkronkan pesanan ke Google Spreadsheet secara otomatis
     if (state.cloud.connected && state.cloud.webhookUrl) {
         fetch(state.cloud.webhookUrl, {
             method: 'POST',
@@ -1688,18 +1844,27 @@ function enterBackoffice() {
     updateCloudStatusIndicators();
     renderBoNav();
     renderBoPage();
+
+    if (isAdminLoggedIn() && (!state.cloud.connected || (!state.cloud.spreadsheetId && !state.cloud.webhookUrl))) {
+        setTimeout(() => openGsheetDrivePopup(true), 250);
+    }
 }
 
 function switchToCustomerView() {
     document.getElementById('backoffice-view').classList.add('hidden');
     document.getElementById('backoffice-view').classList.remove('flex');
     document.getElementById('customer-view').classList.remove('hidden');
+    updateCloudStatusIndicators();
+    applyRegularOrderAccessUI();
     renderCustomerMenu();
     renderPromoVideo();
 }
 
 function logoutInternal() {
     state.currentUser = null;
+    if (state.activeBoTab === 'videos' || state.activeBoTab === 'cloud') {
+        state.activeBoTab = 'dashboard';
+    }
     switchToCustomerView();
     showToast('Berhasil keluar dari portal internal.', 'info');
 }
@@ -1712,12 +1877,12 @@ function toggleBoSidebar(open) {
 }
 
 function renderBoNav() {
-    const isAdmin = state.currentUser && state.currentUser.role === 'admin';
+    const adminActive = isAdminLoggedIn();
     const items = [
         { id: 'dashboard', label: 'Dashboard & Statistik', icon: 'fa-chart-line' },
         { id: 'orders', label: 'Manajemen Pesanan', icon: 'fa-receipt' },
         { id: 'menus', label: 'Menu & Gambar Drive', icon: 'fa-utensils' },
-        ...(isAdmin ? [
+        ...(adminActive ? [
             { id: 'videos', label: 'Video Promo Drive', icon: 'fa-video' },
             { id: 'cloud', label: 'Google Sheet & Drive', icon: 'fa-brands fa-google-drive' }
         ] : [])
@@ -1732,6 +1897,10 @@ function renderBoNav() {
 }
 
 function selectBoTab(tab) {
+    if ((tab === 'videos' || tab === 'cloud') && !isAdminLoggedIn()) {
+        showToast('Akses terbatas untuk Admin.', 'error');
+        return;
+    }
     state.activeBoTab = tab;
     toggleBoSidebar(false);
     renderBoNav();
@@ -1741,6 +1910,7 @@ function selectBoTab(tab) {
 function renderBoPage() {
     const area = document.getElementById('bo-content-area');
     const title = document.getElementById('bo-page-title');
+    const adminActive = isAdminLoggedIn();
 
     if (state.activeBoTab === 'dashboard') {
         title.textContent = 'Dashboard Statistik';
@@ -1759,10 +1929,11 @@ function renderBoPage() {
                     <div class="text-xs font-bold text-slate-400">Menu Aktif</div>
                     <div class="text-2xl font-extrabold text-indigo-600 mt-1">${state.menus.length} Item</div>
                 </div>
-                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm cursor-pointer" onclick="openGsheetDrivePopup()">
-                    <div class="text-xs font-bold text-slate-400">Status Google Drive & Sheet</div>
-                    <div class="text-sm font-extrabold ${state.cloud.connected ? 'text-emerald-600' : 'text-amber-600'} mt-2">
-                        ${state.cloud.connected ? '<i class="fa-solid fa-circle-check mr-1"></i> Tersambung & Tersinkron' : '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Klik untuk Menyambungkan'}
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm ${adminActive ? 'cursor-pointer' : ''}" ${adminActive ? 'onclick="openGsheetDrivePopup()"' : ''}>
+                    <div class="text-xs font-bold text-slate-400">Mode Order & Cloud</div>
+                    <div class="text-xs font-extrabold text-indigo-700 mt-2">Default: Pre-Order (PO)</div>
+                    <div class="text-[11px] font-bold ${state.settings.regularOrderEnabled ? 'text-emerald-600' : 'text-slate-500'} mt-0.5">
+                        Order Biasa: ${state.settings.regularOrderEnabled ? 'Aktif' : 'Non-Aktif'}
                     </div>
                 </div>
             </div>
@@ -1773,7 +1944,7 @@ function renderBoPage() {
             <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
                 <div class="p-4 border-b border-slate-100 flex justify-between items-center">
                     <span class="font-bold text-sm">Daftar Pesanan (${state.orders.length})</span>
-                    <button type="button" onclick="syncAllToCloud(true)" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Sync ke Spreadsheet</button>
+                    ${adminActive ? `<button type="button" onclick="syncAllToCloud(true)" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Sync ke Spreadsheet</button>` : ''}
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
@@ -1804,9 +1975,9 @@ function renderBoPage() {
         title.textContent = 'Manajemen Menu & Sinkronisasi Gambar Google Drive';
         area.innerHTML = `
             <div class="flex flex-wrap justify-between items-center gap-3">
-                <p class="text-xs text-slate-600">Setiap penambahan atau perubahan gambar menu akan otomatis diunggah ke folder <b>Menu_Images</b> di Google Drive.</p>
+                <p class="text-xs text-slate-600">Setiap penambahan atau perubahan gambar menu akan otomatis diunggah ke folder <b>Menu_Images</b> di Google Drive saat terhubung.</p>
                 <button type="button" onclick="openMenuFormModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow flex items-center gap-1.5">
-                    <i class="fa-solid fa-plus"></i><span>Tambah Menu & Upload Drive</span>
+                    <i class="fa-solid fa-plus"></i><span>Tambah Menu</span>
                 </button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1817,9 +1988,9 @@ function renderBoPage() {
                             <div>
                                 <div class="flex justify-between items-start gap-2">
                                     <h4 class="font-extrabold text-sm text-slate-900">${m.name}</h4>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${m.imageDriveId ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                                    ${adminActive ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${m.imageDriveId ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
                                         ${m.imageDriveId ? '<i class="fa-brands fa-google-drive mr-1"></i>Drive' : 'URL'}
-                                    </span>
+                                    </span>` : ''}
                                 </div>
                                 <div class="text-xs font-bold text-brand-600 mt-1">${formatRupiah(m.price)} • ${m.category}</div>
                             </div>
@@ -1832,7 +2003,7 @@ function renderBoPage() {
                 `).join('')}
             </div>
         `;
-    } else if (state.activeBoTab === 'videos') {
+    } else if (state.activeBoTab === 'videos' && adminActive) {
         title.textContent = 'Manajemen Video Promo & Sinkronisasi Google Drive';
         area.innerHTML = `
             <div class="bg-white p-5 rounded-3xl border border-slate-200 space-y-4">
@@ -1874,13 +2045,24 @@ function renderBoPage() {
                 `).join('')}
             </div>
         `;
-    } else if (state.activeBoTab === 'cloud') {
-        title.textContent = 'Integrasi Google Spreadsheet & Google Drive';
+    } else if (state.activeBoTab === 'cloud' && adminActive) {
+        title.textContent = 'Pengaturan Mode Order, Google Spreadsheet & Drive';
         area.innerHTML = `
-            <div class="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 space-y-5">
+                <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h3 class="font-extrabold text-base text-slate-900">Status Koneksi Cloud</h3>
+                        <div class="text-xs font-extrabold text-indigo-950">Pengaturan Mode Pemesanan Customer</div>
+                        <p class="text-xs text-indigo-800 mt-0.5">Default website adalah <b>Pre-Order (PO)</b>. Aktifkan sakelar di samping jika ingin mengizinkan tombol <b>Order Biasa</b>.</p>
+                    </div>
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer bg-white px-4 py-2.5 rounded-xl border border-indigo-200 shadow-sm">
+                        <input type="checkbox" ${state.settings.regularOrderEnabled ? 'checked' : ''} onchange="toggleRegularOrderByAdmin(this.checked)" class="w-4 h-4 accent-brand-600 rounded">
+                        <span class="text-xs font-extrabold text-slate-900">${state.settings.regularOrderEnabled ? 'Order Biasa: AKTIF' : 'Order Biasa: NON-AKTIF'}</span>
+                    </label>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                    <div>
+                        <h3 class="font-extrabold text-base text-slate-900">Status Koneksi Google Drive & Spreadsheet</h3>
                         <p class="text-xs text-slate-500">Akun: <b>${state.cloud.email || '-'}</b> • Folder: <b>${state.cloud.folderName}</b></p>
                     </div>
                     <div class="flex gap-2">
@@ -1958,7 +2140,7 @@ async function saveMenuItem(e) {
     e.preventDefault();
     const btn = document.getElementById('btn-save-menu');
     btn.disabled = true;
-    btn.textContent = 'Menyimpan & Mengunggah ke Drive...';
+    btn.textContent = 'Menyimpan...';
 
     try {
         const editId = document.getElementById('edit-menu-id').value;
@@ -1984,8 +2166,7 @@ async function saveMenuItem(e) {
             desc: document.getElementById('menu-input-desc').value.trim()
         };
 
-        // Unggah & sinkronkan otomatis ke folder Menu_Images Google Drive jika terhubung
-        if (state.cloud.connected && (state.pendingMenuFile || imageUrl)) {
+        if (isAdminLoggedIn() && state.cloud.connected && (state.pendingMenuFile || imageUrl)) {
             const uploaded = await uploadMediaFileToDrive('menu_image', {
                 menu_id: menuObj.id,
                 name: menuObj.name,
@@ -2015,7 +2196,7 @@ async function saveMenuItem(e) {
         closeMenuFormModal();
         renderBoPage();
         renderCustomerMenu();
-        showToast(state.cloud.connected ? 'Menu & gambar tersinkron ke Google Drive!' : 'Menu disimpan (Lokal).', 'success');
+        showToast(isAdminLoggedIn() && state.cloud.connected ? 'Menu & gambar tersinkron ke Google Drive!' : 'Menu disimpan.', 'success');
     } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan & Sinkronkan Drive';
@@ -2046,6 +2227,10 @@ function handlePromoVideoFileSelect(e) {
 
 async function savePromoVideoDrive(e) {
     e.preventDefault();
+    if (!isAdminLoggedIn()) {
+        showToast('Akses terbatas untuk Admin.', 'error');
+        return;
+    }
     const btn = document.getElementById('btn-save-video');
     btn.disabled = true;
     btn.textContent = 'Mengunggah Video ke Google Drive...';
@@ -2098,6 +2283,7 @@ async function savePromoVideoDrive(e) {
 }
 
 async function deletePromoVideo(id) {
+    if (!isAdminLoggedIn()) return;
     state.promoVideos = state.promoVideos.filter(v => v.id !== id);
     saveLocalState();
     await syncAllToCloud(false);
@@ -2186,6 +2372,7 @@ async function submitPosOrder() {
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('year-now').textContent = new Date().getFullYear();
     document.getElementById('hero-wa-display').textContent = state.settings.whatsappDisplay;
+    applyRegularOrderAccessUI();
     renderPromoVideo();
     renderCustomerMenu();
     updateCartUI();
