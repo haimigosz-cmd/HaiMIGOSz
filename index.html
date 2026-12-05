@@ -55,14 +55,14 @@
   </div>
   <div class="flex items-center gap-3">
     <button type="button" onclick="pullFromCloud(true)" class="underline hover:text-brand-300 font-medium">Sinkronkan Data</button>
-    <button type="button" onclick="openInternalModal('admin')" class="bg-brand-600 hover:bg-brand-500 text-white px-2.5 py-1 rounded font-medium transition">Portal Admin &amp; Kasir</button>
+    
   </div>
 </div>
 
 <!-- Header / Navbar -->
 <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-    <a href="#top" class="flex items-center gap-2.5">
+    <a href="#top" id="brand-logo-trigger" onclick="handleBrandLogoTap(event)" class="flex items-center gap-2.5 select-none" title="HaiMIGOSz">
       <div class="w-10 h-10 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-lg shadow-sm">HM</div>
       <div>
         <span class="font-bold text-lg tracking-tight text-stone-900 block leading-none">HaiMIGOSz</span>
@@ -74,7 +74,7 @@
       <a href="#menu-section" class="hover:text-brand-600 transition">Menu</a>
       <a href="#promo-section" class="hover:text-brand-600 transition">Video Promo</a>
       <button type="button" onclick="openCustomerHistoryModal()" class="hover:text-brand-600 transition">Riwayat Pesanan</button>
-      <button type="button" onclick="openInternalModal()" class="hover:text-brand-600 transition">Backoffice</button>
+      
     </nav>
 
     <div class="flex items-center gap-2">
@@ -141,10 +141,7 @@
       <p class="font-semibold text-white">HaiMIGOSz Culinary &amp; POS System</p>
       <p id="footer-store-info" class="text-xs text-stone-400">Jl. Kuliner Nusantara No. 88 • Layanan Dine-In, Takeaway &amp; Delivery</p>
     </div>
-    <div class="flex items-center gap-4 text-xs">
-      <button type="button" onclick="openInternalModal('admin')" class="hover:text-white underline">Login Admin</button>
-      <button type="button" onclick="openInternalModal('staff')" class="hover:text-white underline">Login Kasir</button>
-    </div>
+
   </div>
 </footer>
 
@@ -582,5 +579,37 @@
 <script src="js/customer-store.js"></script>
 <script src="js/backoffice-pos.js"></script>
 <script src="js/app-bootstrap.js"></script>
+<script>
+(function () {
+  let logoTapCount = 0;
+  let logoTapTimer = null;
+
+  window.handleBrandLogoTap = function (event) {
+    logoTapCount += 1;
+    clearTimeout(logoTapTimer);
+
+    if (logoTapCount >= 7) {
+      if (event) event.preventDefault();
+      logoTapCount = 0;
+      if (typeof showToast === "function") {
+        showToast("Portal Admin & Kasir dibuka", "info");
+      }
+      if (typeof openInternalModal === "function") {
+        openInternalModal();
+      }
+      return;
+    }
+
+    if (logoTapCount >= 4 && typeof showToast === "function") {
+      const sisa = 7 - logoTapCount;
+      showToast(`Klik logo ${sisa}x lagi untuk membuka portal internal`, "info");
+    }
+
+    logoTapTimer = setTimeout(() => {
+      logoTapCount = 0;
+    }, 1800);
+  };
+})();
+</script>
 </body>
 </html>
