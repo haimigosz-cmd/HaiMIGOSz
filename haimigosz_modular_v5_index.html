@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HaiMIGOSz — Pemesanan & Manajemen Kuliner Terintegrasi (Modular v5)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#fff8f1',
+            100: '#ffedd5',
+            500: '#ea580c',
+            600: '#c2410c',
+            700: '#9a3412',
+            900: '#431407'
+          }
+        }
+      }
+    }
+  };
+</script>
+<style>
+  @media print {
+    body * { visibility: hidden !important; }
+    #receipt-print-area, #receipt-print-area * { visibility: visible !important; }
+    #receipt-print-area {
+      position: fixed !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 80mm !important;
+      max-width: 80mm !important;
+      margin: 0 !important;
+      padding: 6mm !important;
+      background: #fff !important;
+      color: #000 !important;
+      box-shadow: none !important;
+      border: none !important;
+      font-family: 'Courier New', Courier, monospace !important;
+      font-size: 11px !important;
+    }
+  }
+</style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased selection:bg-brand-100 selection:text-brand-700">
+
+<!-- Top Notification Banner -->
+<div id="cloud-status-banner" class="bg-stone-900 text-stone-100 text-xs px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-stone-800">
+  <div class="flex items-center gap-2">
+    <span id="cloud-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+    <span id="cloud-banner-text">Mode Lokal Aktif — Hubungkan Google Apps Script Webhook untuk sinkronisasi cloud lintas perangkat.</span>
+  </div>
+  <div class="flex items-center gap-3">
+    <button type="button" onclick="pullFromCloud(true)" class="underline hover:text-brand-300 font-medium">Sinkronkan Data</button>
+    <button type="button" onclick="openInternalModal('admin')" class="bg-brand-600 hover:bg-brand-500 text-white px-2.5 py-1 rounded font-medium transition">Portal Admin &amp; Kasir</button>
+  </div>
+</div>
+
+<!-- Header / Navbar -->
+<header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <a href="#top" class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-lg shadow-sm">HM</div>
+      <div>
+        <span class="font-bold text-lg tracking-tight text-stone-900 block leading-none">HaiMIGOSz</span>
+        <span class="text-[11px] text-stone-500">Kuliner &amp; Manajemen Terpadu</span>
+      </div>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-stone-600">
+      <a href="#menu-section" class="hover:text-brand-600 transition">Menu</a>
+      <a href="#promo-section" class="hover:text-brand-600 transition">Video Promo</a>
+      <button type="button" onclick="openCustomerHistoryModal()" class="hover:text-brand-600 transition">Riwayat Pesanan</button>
+      <button type="button" onclick="openInternalModal()" class="hover:text-brand-600 transition">Backoffice</button>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <span id="regular-order-badge" class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Order Biasa: Buka</span>
+      <button id="customer-auth-btn" type="button" onclick="openCustomerAuthModal('login')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-800 text-xs sm:text-sm font-semibold transition">
+        <span>Masuk / Daftar</span>
+      </button>
+      <button id="customer-logout-btn" type="button" onclick="logoutCustomer()" class="hidden px-2.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+        Keluar Akun
+      </button>
+      <button type="button" onclick="openCartDrawer()" class="relative inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition">
+        <span>Keranjang</span>
+        <span id="cart-count-badge" class="bg-white text-brand-700 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Main Customer View -->
+<main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+  <section class="bg-gradient-to-br from-brand-700 via-brand-600 to-amber-600 text-white rounded-3xl p-6 sm:p-10 shadow-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+    <div class="max-w-2xl space-y-3">
+      <span class="inline-block bg-white/15 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold tracking-wide">Pesan Cepat • Fresh Setiap Hari</span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Cita Rasa Hangat HaiMIGOSz Langsung ke Meja Anda</h1>
+      <p id="store-announcement" class="text-brand-50 text-sm sm:text-base">Pilih menu favorit, pantau status pesanan secara real-time, dan nikmati layanan kasir serta manajemen cloud yang rapi.</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a href="#menu-section" class="bg-white text-brand-700 hover:bg-brand-50 font-semibold px-5 py-3 rounded-xl text-sm shadow transition">Lihat Menu</a>
+      <button type="button" onclick="openCustomerHistoryModal()" class="bg-brand-900/40 hover:bg-brand-900/60 text-white border border-white/25 font-semibold px-5 py-3 rounded-xl text-sm transition">Cek Riwayat Saya</button>
+    </div>
+  </section>
+
+  <section id="menu-section" class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold text-stone-900">Daftar Menu</h2>
+        <p class="text-sm text-stone-500">Klik tambah untuk memasukkan ke keranjang pesanan. Checkout khusus pelanggan terdaftar.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="menu-search" type="search" oninput="renderMenus()" placeholder="Cari menu..." class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <select id="menu-category-filter" onchange="renderMenus()" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="ALL">Semua Kategori</option>
+          <option value="Makanan Utama">Makanan Utama</option>
+          <option value="Camilan">Camilan</option>
+          <option value="Minuman">Minuman</option>
+        </select>
+      </div>
+    </div>
+    <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <section id="promo-section" class="space-y-5">
+    <div>
+      <h2 class="text-2xl font-bold text-stone-900">Video &amp; Sorotan Promo</h2>
+      <p class="text-sm text-stone-500">Intip sajian spesial dan paket hemat minggu ini.</p>
+    </div>
+    <div id="promo-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+  </section>
+</main>
+
+<footer class="bg-stone-900 text-stone-300 mt-16 py-8 px-4 sm:px-6 text-sm">
+  <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div>
+      <p class="font-semibold text-white">HaiMIGOSz Culinary &amp; POS System</p>
+      <p id="footer-store-info" class="text-xs text-stone-400">Jl. Kuliner Nusantara No. 88 • Layanan Dine-In, Takeaway &amp; Delivery</p>
+    </div>
+    <div class="flex items-center gap-4 text-xs">
+      <button type="button" onclick="openInternalModal('admin')" class="hover:text-white underline">Login Admin</button>
+      <button type="button" onclick="openInternalModal('staff')" class="hover:text-white underline">Login Kasir</button>
+    </div>
+  </div>
+</footer>
+
+<!-- Customer Auth Modal -->
+<div id="customer-auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div onclick="closeCustomerAuthModal()" class="fixed inset-0 bg-stone-950/60"></div>
+  <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl z-10 space-y-5">
+    <div class="flex items-center justify-between">
+      <h3 id="cust-auth-title" class="font-bold text-xl text-stone-900">Masuk Akun Pelanggan</h3>
+      <button type="button" onclick="closeCustomerAuthModal()" class="text-stone-500 hover:text-stone-800 text-xl">&times;</button>
+    </div>
+    <div class="grid grid-cols-2 gap-2 p-1 bg-stone-100 rounded-xl text-xs font-semibold">
+      <button id="tab-cust-login" type="button" onclick="switchCustomerAuthTab('login')" class="py-2 rounded-lg bg-white text-stone-900 shadow-sm">Masuk</button>
+      <button id="tab-cust-register" type="button" onclick="switchCustomerAuthTab('register')" class="py-2 rounded-lg text-stone-600 hover:text-stone-900">Daftar Baru</button>
+    </div>
+    <form id="cust-login-form" onsubmit="handleCustomerLogin(event)" class="space-y-3">
+      <div>
+        <label class="block text-xs font-semibold text-stone-600 mb-1">No. HP / WhatsApp Terdaftar</label>
+        <input id="cust-login-phone" type="tel" required placeholder="08123456789" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-stone-600 mb-1">PIN / Password Akun</label>
+        <input id="cust-login-pin" type="password" required placeholder="Masukkan PIN/password Anda" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+      </div>
+      <p id="cust-auth-error" class="hidden text-xs text-rose-600 font-medium"></p>
+      <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Masuk &amp; Lanjutkan</button>
+    </form>
+    <form id="cust-register-form" onsubmit="handleCustomerRegister(event)" class="hidden space-y-3">
+      <div>
+        <label class="block text-xs font-semibold text-stone-600 mb-1">Nama Lengkap</label>
+        <input id="cust-reg-name" type="text" required placeholder="Nama Anda" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-stone-600 mb-1">No. HP / WhatsApp</label>
+        <input id="cust-reg-phone" type="tel" required placeholder="08123456789" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-stone-600 mb-1">Alamat Utama (untuk Delivery)</label>
+        <input id="cust-reg-address" type="text" placeholder="Jl. Contoh No. 12" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-stone-600 mb-1">Buat PIN / Password (min. 4 karakter)</label>
+        <input id="cust-reg-pin" type="password" minlength="4" required placeholder="Buat PIN/password" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+      </div>
+      <p id="cust-reg-error" class="hidden text-xs text-rose-600 font-medium"></p>
+      <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Daftar Akun Pelanggan</button>
+    </form>
+  </div>
+</div>
+
+<!-- Cart Drawer -->
+<div id="cart-drawer" class="hidden fixed inset-0 z-40">
+  <div onclick="closeCartDrawer()" class="fixed inset-0 bg-stone-950/50 backdrop-blur-[1px]"></div>
+  <aside class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col z-10">
+    <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+      <h3 class="font-bold text-lg text-stone-900">Keranjang Pesanan</h3>
+      <button type="button" onclick="closeCartDrawer()" class="text-stone-500 hover:text-stone-800 text-xl leading-none">&times;</button>
+    </div>
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    <form id="checkout-form" onsubmit="processCheckout(event)" class="p-5 border-t border-stone-200 bg-stone-50 space-y-3">
+      <div id="order-closed-alert" class="hidden p-3 rounded-xl bg-rose-100 text-rose-800 text-xs font-medium">
+        Pemesanan reguler sedang ditutup oleh Admin. Silakan coba lagi nanti.
+      </div>
+      <div id="guest-checkout-gate" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2">
+        <p class="text-xs font-semibold">Checkout khusus pelanggan terdaftar</p>
+        <p class="text-[11px] text-amber-800">Silakan masuk atau mendaftar akun pelanggan terlebih dahulu agar pesanan dan proses lacak status dapat diproses.</p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="openCustomerAuthModal('login')" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold py-2 rounded-lg">Masuk Akun</button>
+          <button type="button" onclick="openCustomerAuthModal('register')" class="flex-1 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-xs font-semibold py-2 rounded-lg">Daftar Baru</button>
+        </div>
+      </div>
+      <div id="registered-member-banner" class="hidden px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center justify-between">
+        <span>Pelanggan Terdaftar: <strong id="member-banner-info"></strong></span>
+      </div>
+      <div class="flex items-center justify-between text-base font-bold text-stone-900">
+        <span>Total Bayar</span>
+        <span id="cart-total-display">Rp 0</span>
+      </div>
+      <div id="checkout-fields-group" class="space-y-2.5">
+        <input id="cust-name" type="text" required placeholder="Nama Pelanggan" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
+        <input id="cust-phone" type="tel" required readonly placeholder="No. HP / WhatsApp" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-100 text-sm text-stone-700" />
+        <select id="cust-type" onchange="toggleCustAddressField()" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm">
+          <option value="Dine-In">Dine-In (Makan di Tempat)</option>
+          <option value="Takeaway">Takeaway (Bungkus)</option>
+          <option value="Delivery">Delivery (Antar)</option>
+        </select>
+        <input id="cust-address" type="text" placeholder="Nomor Meja / Alamat Pengiriman" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
+        <select id="cust-payment" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm">
+          <option value="QRIS / Transfer">Metode Bayar: QRIS / Transfer</option>
+          <option value="Tunai di Kasir">Metode Bayar: Tunai di Kasir</option>
+          <option value="COD">Metode Bayar: COD (Khusus Delivery)</option>
+        </select>
+        <textarea id="cust-notes" rows="2" placeholder="Catatan tambahan (opsional)" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm"></textarea>
+      </div>
+      <button id="checkout-submit-btn" type="submit" class="w-full bg-brand-600 hover:bg-brand-700 disabled:bg-stone-400 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+        Kirim Pesanan &amp; Lanjut Proses
+      </button>
+    </form>
+  </aside>
+</div>
+
+<!-- Customer History Modal -->
+<div id="customer-history-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4">
+  <div onclick="closeCustomerHistoryModal()" class="fixed inset-0 bg-stone-950/50"></div>
+  <div class="relative bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl z-10 overflow-hidden">
+    <div class="px-6 py-4 border-b border-stone-200 flex items-center justify-between">
+      <div>
+        <h3 class="font-bold text-lg text-stone-900">Riwayat &amp; Alur Proses Pesanan</h3>
+        <p class="text-xs text-stone-500">Pantau tahapan pesanan dari konfirmasi, dapur/proses, hingga selesai &amp; struk.</p>
+      </div>
+      <button type="button" onclick="closeCustomerHistoryModal()" class="text-stone-500 hover:text-stone-800 text-xl">&times;</button>
+    </div>
+    <div class="p-4 border-b border-stone-100 bg-stone-50 flex flex-wrap gap-2">
+      <input id="history-filter-input" type="text" oninput="renderCustomerHistory()" placeholder="Cari ID Pesanan, No. HP atau Nama..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
+      <button type="button" onclick="pullFromCloud(true).then(renderCustomerHistory)" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-medium">Refresh Status Cloud</button>
+    </div>
+    <div id="customer-history-list" class="p-6 overflow-y-auto space-y-4 flex-1"></div>
+  </div>
+</div>
+
+<!-- Internal Login Modal -->
+<div id="internal-login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div onclick="closeInternalModal()" class="fixed inset-0 bg-stone-950/60"></div>
+  <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl z-10 space-y-5">
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-xl text-stone-900">Masuk Portal Internal</h3>
+      <button type="button" onclick="closeInternalModal()" class="text-stone-500 hover:text-stone-800 text-xl">&times;</button>
+    </div>
+    <form onsubmit="handleInternalLogin(event)" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-stone-600 mb-1">Peran</label>
+        <select id="login-role-select" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+          <option value="admin">Admin</option>
+          <option value="staff">Staf Kasir</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-stone-600 mb-1">Username</label>
+        <input id="login-username" type="text" required placeholder="Masukkan username" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-stone-600 mb-1">Password</label>
+        <input id="login-password" type="password" required placeholder="Masukkan password" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+      </div>
+      <p id="login-error-msg" class="hidden text-xs text-rose-600 font-medium"></p>
+      <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Masuk</button>
+    </form>
+    <p class="text-[11px] text-stone-500 border-t border-stone-100 pt-3">
+      Akses internal dilindungi. Pengelolaan kredensial pengguna hanya dapat dilakukan oleh Admin.
+    </p>
+  </div>
+</div>
+
+<!-- Backoffice Workspace -->
+<div id="backoffice-workspace" class="hidden fixed inset-0 z-50 bg-stone-100 flex flex-col overflow-hidden">
+  <header class="bg-stone-900 text-white h-16 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-3">
+      <button id="bo-sidebar-toggle" type="button" onclick="toggleBoSidebar()" class="p-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 transition" aria-label="Toggle Sidebar">&#9776;</button>
+      <div>
+        <span id="bo-header-title" class="font-bold text-base">HaiMIGOSz Backoffice &amp; POS</span>
+        <span id="bo-session-badge" class="ml-2 text-xs px-2.5 py-0.5 rounded-full bg-brand-600 text-white font-medium"></span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <span id="bo-cloud-indicator" class="hidden md:inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-stone-800 text-amber-300">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span>Belum Terhubung Cloud</span>
+      </span>
+      <button type="button" onclick="exitBackofficeToStore()" class="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs font-medium">Lihat Toko</button>
+      <button type="button" onclick="logoutInternal()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-semibold">Keluar</button>
+    </div>
+  </header>
+
+  <div class="flex-1 flex relative overflow-hidden">
+    <div id="bo-sidebar-backdrop" onclick="toggleBoSidebar(false)" class="hidden fixed inset-0 top-16 bg-stone-950/40 z-20 lg:hidden"></div>
+    <aside id="bo-sidebar" class="w-64 bg-white border-r border-stone-200 flex flex-col justify-between p-4 shrink-0 z-30 transition-all duration-200 fixed lg:static top-16 bottom-0 left-0 -translate-x-full lg:translate-x-0">
+      <nav class="space-y-1 text-sm font-medium">
+        <button type="button" data-bo-tab="orders" onclick="switchBoTab('orders')" class="bo-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left bg-brand-50 text-brand-700">
+          <span>Pesanan &amp; Kasir (POS)</span>
+          <span id="bo-pending-count" class="text-xs px-2 py-0.5 rounded-full bg-brand-600 text-white">0</span>
+        </button>
+        <button type="button" data-bo-tab="menus" onclick="switchBoTab('menus')" class="bo-nav-btn admin-only-nav w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-stone-700 hover:bg-stone-100">
+          <span>Manajemen Menu</span>
+        </button>
+        <button type="button" data-bo-tab="promos" onclick="switchBoTab('promos')" class="bo-nav-btn admin-only-nav w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-stone-700 hover:bg-stone-100">
+          <span>Video Promo</span>
+        </button>
+        <button type="button" data-bo-tab="cloud" onclick="switchBoTab('cloud')" class="bo-nav-btn admin-only-nav w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-stone-700 hover:bg-stone-100">
+          <span>Cloud &amp; Spreadsheet</span>
+        </button>
+        <button type="button" data-bo-tab="settings" onclick="switchBoTab('settings')" class="bo-nav-btn admin-only-nav w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-stone-700 hover:bg-stone-100">
+          <span>Pengaturan &amp; Staf</span>
+        </button>
+      </nav>
+      <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-600 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-stone-800">Order Biasa</span>
+          <button id="admin-toggle-order-btn" type="button" onclick="toggleRegularOrderByAdmin()" class="admin-only-control px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white">Aktif</button>
+        </div>
+        <p id="staff-access-note" class="text-[11px] text-stone-500">Mode Kasir aktif: fokus pemrosesan pesanan, status &amp; cetak struk.</p>
+      </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+      <section id="bo-tab-orders" class="bo-tab-panel space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+            <p class="text-xs text-stone-500 font-medium">Total Pesanan</p>
+            <p id="kpi-total-orders" class="text-2xl font-bold text-stone-900 mt-1">0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+            <p class="text-xs text-stone-500 font-medium">Pesanan Aktif / Menunggu</p>
+            <p id="kpi-active-orders" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+            <p class="text-xs text-stone-500 font-medium">Omzet Selesai / Dibayar</p>
+            <p id="kpi-revenue" class="text-2xl font-bold text-emerald-600 mt-1">Rp 0</p>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base text-stone-900">Input Pesanan Kasir Cepat (POS)</h3>
+            <span id="pos-shift-label" class="text-xs font-medium text-stone-500"></span>
+          </div>
+          <form onsubmit="createPosOrder(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input id="pos-cust-name" type="text" required placeholder="Nama / No. Meja" class="px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            <input id="pos-cust-phone" type="text" placeholder="No. HP (opsional)" class="px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            <select id="pos-menu-select" class="px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"></select>
+            <input id="pos-qty" type="number" min="1" value="1" required class="px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition">+ Buat Order</button>
+          </form>
+        </div>
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-bold text-base text-stone-900">Daftar Pesanan Masuk</h3>
+            <div class="flex items-center gap-2">
+              <select id="bo-order-status-filter" onchange="renderBoOrders()" class="px-3 py-1.5 rounded-xl border border-stone-300 text-xs bg-white">
+                <option value="ALL">Semua Status</option>
+                <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Siap Diambil / Diantar">Siap Diambil / Diantar</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Dibatalkan">Dibatalkan</option>
+              </select>
+              <button type="button" onclick="pullFromCloud(true).then(renderBoOrders)" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium">Sync Cloud</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-stone-50 text-stone-600 text-xs uppercase border-b border-stone-200">
+                <tr>
+                  <th class="py-3 px-4">ID &amp; Waktu</th>
+                  <th class="py-3 px-4">Pelanggan</th>
+                  <th class="py-3 px-4">Item</th>
+                  <th class="py-3 px-4">Total</th>
+                  <th class="py-3 px-4">Cloud</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bo-orders-tbody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="bo-tab-menus" class="bo-tab-panel hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-base text-stone-900">Tambah / Edit Menu &amp; Upload Gambar ke Google Drive</h3>
+          <form onsubmit="saveMenuItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <input id="menu-edit-id" type="hidden" />
+            <input id="menu-name-input" type="text" required placeholder="Nama Menu" class="px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            <select id="menu-cat-input" class="px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+              <option value="Makanan Utama">Makanan Utama</option>
+              <option value="Camilan">Camilan</option>
+              <option value="Minuman">Minuman</option>
+            </select>
+            <input id="menu-price-input" type="number" min="500" step="500" required placeholder="Harga (Rp)" class="px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            <input id="menu-img-input" type="url" placeholder="URL Gambar (atau upload file)" class="px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            <div>
+              <input id="menu-img-file" type="file" accept="image/*" onchange="handleMenuImageUpload(event)" class="block w-full text-xs text-stone-600 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100" />
+              <span id="menu-upload-status" class="text-[11px] text-stone-500 block mt-0.5"></span>
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-4 py-2 rounded-xl text-sm">Simpan</button>
+              <button type="button" onclick="resetMenuForm()" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-medium">Reset</button>
+            </div>
+          </form>
+        </div>
+        <div id="bo-menu-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <section id="bo-tab-promos" class="bo-tab-panel hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-base text-stone-900">Tambah Video Promo (URL atau Upload ke Google Drive)</h3>
+          <form onsubmit="addPromoVideo(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="promo-title-input" type="text" required placeholder="Judul Video Promo" class="px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            <input id="promo-url-input" type="url" required placeholder="URL Video (.mp4 / YouTube Embed / Drive)" class="px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            <div>
+              <input id="promo-video-file" type="file" accept="video/*" onchange="handlePromoVideoUpload(event)" class="block w-full text-xs text-stone-600 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100" />
+              <span id="promo-upload-status" class="text-[11px] text-stone-500 block mt-0.5"></span>
+            </div>
+            <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold px-4 py-2 rounded-xl text-sm">Simpan Video</button>
+          </form>
+        </div>
+        <div id="bo-promo-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section id="bo-tab-cloud" class="bo-tab-panel hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
+            <div>
+              <h3 class="font-bold text-lg text-stone-900">Konfigurasi Google Spreadsheet &amp; Drive</h3>
+              <p class="text-xs text-stone-500">Koneksi nyata via Google Apps Script Web App untuk sinkronisasi data &amp; upload file gambar/video ke Google Drive.</p>
+            </div>
+            <span id="cloud-detail-status" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800">Belum Terhubung</span>
+          </div>
+          <form onsubmit="saveCloudConfig(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Google Apps Script Web App URL</label>
+              <input id="cloud-webhook-url" type="url" required placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-mono" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Spreadsheet ID (Opsional)</label>
+                <input id="cloud-spreadsheet-id" type="text" placeholder="1AbCDeFgHiJkLmNoPqRsTuVwXyZ..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Google Drive Folder ID (Gambar &amp; Video)</label>
+                <input id="cloud-folder-id" type="text" placeholder="Folder ID Google Drive" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-mono" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm">Simpan &amp; Uji Koneksi</button>
+              <button type="button" onclick="syncAllToCloud()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm">Push Semua Data ke Cloud</button>
+              <button type="button" onclick="pullFromCloud(true)" class="bg-stone-800 hover:bg-stone-900 text-white font-semibold px-4 py-2.5 rounded-xl text-sm">Pull Data dari Cloud</button>
+              <button type="button" onclick="clearCloudConfig()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold px-4 py-2.5 rounded-xl text-sm">Putuskan Koneksi</button>
+            </div>
+          </form>
+        </div>
+        <div class="bg-stone-900 text-stone-100 p-6 rounded-2xl shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm text-amber-300">File Backend Terpisah: apps_script/Code.gs</h4>
+            <button type="button" onclick="copyAppsScriptTemplate()" class="text-xs bg-stone-800 hover:bg-stone-700 px-3 py-1.5 rounded-lg text-white">Salin Code.gs</button>
+          </div>
+          <pre id="apps-script-code" class="text-xs overflow-x-auto bg-stone-950 p-4 rounded-xl text-emerald-300 leading-relaxed">// Lihat file terpisah: apps_script/Code.gs</pre>
+        </div>
+      </section>
+
+      <section id="bo-tab-settings" class="bo-tab-panel hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-lg text-stone-900">Pengaturan Toko</h3>
+          <form onsubmit="saveStoreSettings(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Nama Outlet / Struk</label>
+              <input id="setting-store-name" type="text" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Pengumuman Utama Pelanggan</label>
+              <input id="setting-announcement" type="text" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Info Alamat &amp; Layanan Footer / Struk</label>
+              <input id="setting-footer-info" type="text" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">No. WhatsApp Staf / Kasir (format 628...)</label>
+              <input id="setting-staff-wa" type="text" placeholder="6281234567890" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">URL Webhook / Gateway WhatsApp API (Opsional)</label>
+              <input id="setting-wa-webhook" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm font-mono" />
+            </div>
+            <div class="md:col-span-2 flex items-center gap-2">
+              <input id="setting-wa-auto" type="checkbox" checked class="rounded border-stone-300 text-brand-600" />
+              <label for="setting-wa-auto" class="text-xs font-medium text-stone-700">Kirim / buka notifikasi WhatsApp otomatis saat ada pesanan baru, pembayaran, atau pembatalan (>2 menit)</label>
+            </div>
+            <div class="md:col-span-2">
+              <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm">Simpan Pengaturan Toko</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-bold text-lg text-stone-900">Manajemen Akun &amp; Password Semua User (Khusus Admin)</h3>
+            <p class="text-xs text-stone-500">Hanya Admin yang dapat melihat dan mengatur password akun staf kasir maupun pelanggan.</p>
+          </div>
+          <form onsubmit="saveStaffAccount(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-stone-50 border border-stone-200">
+            <input id="new-staff-username" type="text" required placeholder="Username Kasir (mis. kasir2)" class="px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
+            <input id="new-staff-name" type="text" required placeholder="Nama Lengkap Kasir" class="px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
+            <div class="flex gap-2">
+              <input id="new-staff-password" type="password" minlength="4" required placeholder="Password Kasir" class="flex-1 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
+              <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-xl text-sm shrink-0">Simpan Staf</button>
+            </div>
+          </form>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-stone-50 text-stone-600 uppercase border-b border-stone-200">
+                <tr>
+                  <th class="py-2.5 px-3">Peran</th>
+                  <th class="py-2.5 px-3">ID / Username</th>
+                  <th class="py-2.5 px-3">Nama</th>
+                  <th class="py-2.5 px-3">Password (Admin Only)</th>
+                  <th class="py-2.5 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Thermal 80mm Receipt Modal -->
+<div id="receipt-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4">
+  <div onclick="closeReceiptModal()" class="fixed inset-0 bg-stone-950/60"></div>
+  <div class="relative bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl z-10 space-y-4">
+    <div id="receipt-print-area" class="text-xs font-mono text-stone-900 space-y-2 border border-dashed border-stone-400 p-4 rounded-lg bg-white"></div>
+    <div class="flex gap-2">
+      <button type="button" onclick="window.print()" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2 rounded-xl text-xs">Cetak Struk</button>
+      <button type="button" onclick="closeReceiptModal()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold text-xs">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="fixed bottom-5 right-5 z-[70] space-y-2 pointer-events-none"></div>
+
+<!-- Modular Script Loading Order (Dependency-Safe & Upgrade-Ready) -->
+<script src="js/config.js"></script>
+<script src="js/cloud-media.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/customer-store.js"></script>
+<script src="js/backoffice-pos.js"></script>
+<script src="js/app-bootstrap.js"></script>
+</body>
+</html>
