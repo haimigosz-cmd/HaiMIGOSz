@@ -204,7 +204,8 @@ async function pullFromCloud(notify = true) {
   }
   try {
     const sep = state.cloud.webhookUrl.includes('?') ? '&' : '?';
-    const res = await fetch(`${state.cloud.webhookUrl}${sep}action=pull_all`);
+    const sidParam = state.cloud.spreadsheetId ? `&spreadsheetId=${encodeURIComponent(state.cloud.spreadsheetId)}` : '';
+    const res = await fetch(`${state.cloud.webhookUrl}${sep}action=pull_all${sidParam}`);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
 
@@ -230,6 +231,22 @@ async function pullFromCloud(notify = true) {
       state.customers = data.customers;
       saveJson(STORAGE_KEYS.CUSTOMERS, state.customers);
       if (isAdminLoggedIn()) renderAdminUsersTable();
+    }
+    if (Array.isArray(data.staffAccounts) && data.staffAccounts.length) {
+      state.settings.staffAccounts = data.staffAccounts;
+      saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+      if (isAdminLoggedIn()) renderAdminUsersTable();
+    }
+    if (data.storeConfig && typeof data.storeConfig === 'object') {
+      state.settings = {
+        ...state.settings,
+        storeName: data.storeConfig.storeName || state.settings.storeName,
+        staffWhatsapp: data.storeConfig.whatsapp || state.settings.staffWhatsapp,
+        adminUser: data.storeConfig.adminUser || state.settings.adminUser,
+        adminPass: data.storeConfig.adminPass || state.settings.adminPass
+      };
+      saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+      applySettingsToUi();
     }
 
     state.cloud.lastSync = new Date().toISOString();

@@ -43,7 +43,8 @@ const DEFAULT_CUSTOMERS = [
 const DEFAULT_CLOUD = {
   connected: false,
   webhookUrl: '',
-  spreadsheetId: '',
+  spreadsheetId: '1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho',
+  spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho/edit',
   folderId: '',
   lastSync: null
 };

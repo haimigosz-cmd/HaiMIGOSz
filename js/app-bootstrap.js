@@ -9,7 +9,13 @@ function initApp() {
   if (!Array.isArray(state.settings.staffAccounts) || !state.settings.staffAccounts.length) {
     state.settings.staffAccounts = structuredClone(DEFAULT_SETTINGS.staffAccounts);
   }
-  state.cloud = { ...structuredClone(DEFAULT_CLOUD), ...loadJson(STORAGE_KEYS.CLOUD, DEFAULT_CLOUD) };
+  const savedCloud = loadJson(STORAGE_KEYS.CLOUD, {});
+  state.cloud = {
+    ...structuredClone(DEFAULT_CLOUD),
+    ...savedCloud,
+    spreadsheetId: savedCloud.spreadsheetId || DEFAULT_CLOUD.spreadsheetId,
+    spreadsheetUrl: savedCloud.spreadsheetUrl || DEFAULT_CLOUD.spreadsheetUrl
+  };
   state.cart = loadJson(STORAGE_KEYS.CART, []);
 
   applySettingsToUi();
