@@ -45,7 +45,9 @@ const DEFAULT_CLOUD = {
   webhookUrl: '',
   spreadsheetId: '1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho',
   spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho/edit',
-  folderId: '',
+  folderId: '1rUmi5FmmJ5UL3fIGb7cdkWSNmBIzD4vQ',
+  imageFolderId: '1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q',
+  videoFolderId: '1fVo0HBqdwmsha11u7tJxrPFLxQkEJ2SH',
   lastSync: null
 };
 

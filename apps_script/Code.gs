@@ -1,7 +1,9 @@
 // apps_script/Code.gs — Backend Web App untuk HaiMIGOSz_Master_DB & Google Drive
 
 const DEFAULT_SPREADSHEET_ID = '1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho';
-const DEFAULT_MEDIA_FOLDER_ID = '12t8iO_T_TC5fklfKVRKdXqFpsri_3YjQ';
+const DEFAULT_MEDIA_FOLDER_ID = '1rUmi5FmmJ5UL3fIGb7cdkWSNmBIzD4vQ';
+const DEFAULT_IMAGE_FOLDER_ID = '1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q';
+const DEFAULT_VIDEO_FOLDER_ID = '1fVo0HBqdwmsha11u7tJxrPFLxQkEJ2SH';
 
 const SHEET_HEADERS = {
   Orders: [
@@ -291,9 +293,14 @@ function syncAllPayload(payload) {
 }
 
 function uploadMediaToDrive(payload) {
-  const folderId = String(payload.folderId || '').trim() || DEFAULT_MEDIA_FOLDER_ID;
   const fileName = String(payload.fileName || ('upload_' + Date.now())).trim();
   const mimeType = String(payload.mimeType || 'application/octet-stream').trim();
+  const isVideo = String(payload.mediaKind || '').toLowerCase() === 'promo_video' || mimeType.startsWith('video/');
+  const folderId = String(
+    payload.folderId ||
+    (isVideo ? (payload.videoFolderId || DEFAULT_VIDEO_FOLDER_ID) : (payload.imageFolderId || DEFAULT_IMAGE_FOLDER_ID)) ||
+    DEFAULT_MEDIA_FOLDER_ID
+  ).trim();
   const base64Data = String(payload.base64Data || '').trim();
   if (!base64Data) {
     return { ok: false, error: 'base64Data kosong' };

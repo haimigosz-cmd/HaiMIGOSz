@@ -482,10 +482,30 @@
             </div>
           </form>
         </div>
-        <div class="bg-stone-900 text-stone-100 p-6 rounded-2xl shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h4 class="font-bold text-sm text-amber-300">File Backend Terpisah: apps_script/Code.gs</h4>
-            <button type="button" onclick="copyAppsScriptTemplate()" class="text-xs bg-stone-800 hover:bg-stone-700 px-3 py-1.5 rounded-lg text-white">Salin Code.gs</button>
+        <div class="bg-stone-900 text-stone-100 p-6 rounded-2xl shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-sm text-amber-300">Aksi Cepat Apps Script &amp; Deploy Web App</h4>
+              <p class="text-[11px] text-stone-400">Otomatisasi helper: salin kode &amp; buka Apps Script, lalu jalankan alur Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version &rarr; Deploy.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="copyAppsScriptTemplate()" class="text-xs bg-stone-800 hover:bg-stone-700 px-3 py-1.5 rounded-lg text-white">Salin Code.gs</button>
+              <button type="button" onclick="openAppsScriptEditor()" class="text-xs bg-amber-500 hover:bg-amber-600 text-stone-950 font-semibold px-3 py-1.5 rounded-lg">Buka Apps Script</button>
+              <button type="button" onclick="runAutoAppsScriptDeployFlow()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg">Auto Deploy Flow</button>
+            </div>
+          </div>
+          <div id="apps-script-deploy-checklist" class="bg-stone-950 border border-stone-800 rounded-xl p-4 space-y-2 text-xs">
+            <div class="flex items-center justify-between text-stone-300 font-semibold">
+              <span>Checklist Otomatisasi: Apps Script &rarr; Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version &rarr; Deploy</span>
+              <span id="deploy-flow-status" class="text-[11px] px-2 py-0.5 rounded bg-stone-800 text-amber-300">Siap Dijalankan</span>
+            </div>
+            <ol class="list-decimal list-inside space-y-1 text-stone-300" id="deploy-flow-steps">
+              <li data-step="1">Salin kode terbaru <code class="text-emerald-300">apps_script/Code.gs</code> ke clipboard</li>
+              <li data-step="2">Buka jendela proyek Google Apps Script &amp; tempel kode</li>
+              <li data-step="3">Klik <strong>Deploy</strong> &rarr; <strong>Manage deployments</strong></li>
+              <li data-step="4">Klik <strong>Edit</strong> (ikon pensil) pada deployment Web App aktif</li>
+              <li data-step="5">Pilih <strong>New version</strong> lalu klik <strong>Deploy</strong> agar perubahan folder Drive aktif</li>
+            </ol>
           </div>
           <pre id="apps-script-code" class="text-xs overflow-x-auto bg-stone-950 p-4 rounded-xl text-emerald-300 leading-relaxed">// Lihat file terpisah: apps_script/Code.gs</pre>
         </div>

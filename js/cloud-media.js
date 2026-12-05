@@ -50,9 +50,14 @@ function fileToBase64(file) {
   });
 }
 
-async function uploadMediaToGoogleDrive(file, statusElId) {
+async function uploadMediaToGoogleDrive(file, statusElId, mediaKind = '') {
   const statusEl = document.getElementById(statusElId);
   if (!file) return '';
+
+  const isVideo = mediaKind === 'video' || String(file.type || '').startsWith('video/');
+  const targetFolderId = isVideo
+    ? (state.cloud.videoFolderId || state.cloud.folderId || DEFAULT_CLOUD.videoFolderId)
+    : (state.cloud.imageFolderId || state.cloud.folderId || DEFAULT_CLOUD.imageFolderId);
 
   if (state.cloud.connected && state.cloud.webhookUrl) {
     if (statusEl) statusEl.textContent = 'Mengupload ke Google Drive...';
@@ -63,7 +68,10 @@ async function uploadMediaToGoogleDrive(file, statusElId) {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'upload_media',
-          folderId: state.cloud.folderId || undefined,
+          mediaKind: isVideo ? 'promo_video' : 'menu_image',
+          folderId: targetFolderId || undefined,
+          imageFolderId: state.cloud.imageFolderId || DEFAULT_CLOUD.imageFolderId,
+          videoFolderId: state.cloud.videoFolderId || DEFAULT_CLOUD.videoFolderId,
           fileName: file.name,
           mimeType: file.type,
           base64Data
@@ -95,7 +103,7 @@ async function uploadMediaToGoogleDrive(file, statusElId) {
 async function handleMenuImageUpload(e) {
   const file = e.target.files?.[0];
   if (!file) return;
-  const url = await uploadMediaToGoogleDrive(file, 'menu-upload-status');
+  const url = await uploadMediaToGoogleDrive(file, 'menu-upload-status', 'image');
   if (url) {
     state.pendingUploadedMenuUrl = url;
     document.getElementById('menu-img-input').value = url;
@@ -105,7 +113,7 @@ async function handleMenuImageUpload(e) {
 async function handlePromoVideoUpload(e) {
   const file = e.target.files?.[0];
   if (!file) return;
-  const url = await uploadMediaToGoogleDrive(file, 'promo-upload-status');
+  const url = await uploadMediaToGoogleDrive(file, 'promo-upload-status', 'video');
   if (url) {
     state.pendingUploadedPromoUrl = url;
     document.getElementById('promo-url-input').value = url;
@@ -269,4 +277,60 @@ async function copyAppsScriptTemplate() {
     }
   } catch (e) {}
   showToast('Buka langsung file apps_script/Code.gs di folder proyek.', 'info');
+}
+
+
+function getAppsScriptEditorUrl() {
+  const sid = (state.cloud?.spreadsheetId || DEFAULT_CLOUD.spreadsheetId || '').trim();
+  if (sid) {
+    return `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sid)}/edit#gid=1512455868`;
+  }
+  return 'https://script.google.com/home';
+}
+
+function openAppsScriptEditor() {
+  const url = getAppsScriptEditorUrl();
+  window.open(url, '_blank', 'noopener,noreferrer');
+  showToast('Tab Spreadsheet/Apps Script dibuka. Pilih Extensions > Apps Script.', 'info');
+}
+
+function setDeployChecklistProgress(activeStep, statusText) {
+  const statusEl = document.getElementById('deploy-flow-status');
+  if (statusEl && statusText) {
+    statusEl.textContent = statusText;
+  }
+  const items = document.querySelectorAll('#deploy-flow-steps li[data-step]');
+  items.forEach((li) => {
+    const stepNum = Number(li.getAttribute('data-step') || 0);
+    li.classList.remove('text-emerald-300', 'font-semibold', 'line-through', 'text-stone-500');
+    if (stepNum < activeStep) {
+      li.classList.add('text-emerald-300');
+    } else if (stepNum === activeStep) {
+      li.classList.add('text-amber-300', 'font-semibold');
+    } else {
+      li.classList.add('text-stone-300');
+    }
+  });
+}
+
+async function runAutoAppsScriptDeployFlow() {
+  if (!isAdminLoggedIn()) return;
+  setDeployChecklistProgress(1, 'Langkah 1/5: Menyalin Code.gs...');
+  await copyAppsScriptTemplate();
+
+  setDeployChecklistProgress(2, 'Langkah 2/5: Membuka Apps Script...');
+  openAppsScriptEditor();
+
+  setTimeout(() => {
+    setDeployChecklistProgress(3, 'Langkah 3/5: Deploy > Manage deployments');
+  }, 600);
+
+  setTimeout(() => {
+    setDeployChecklistProgress(4, 'Langkah 4/5: Edit deployment aktif');
+  }, 1300);
+
+  setTimeout(() => {
+    setDeployChecklistProgress(5, 'Langkah 5/5: Pilih New version > Deploy');
+    showToast('Ikuti panduan di layar: Deploy > Manage deployments > Edit > New version > Deploy.', 'success');
+  }, 2000);
 }

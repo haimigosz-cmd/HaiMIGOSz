@@ -14,7 +14,10 @@ function initApp() {
     ...structuredClone(DEFAULT_CLOUD),
     ...savedCloud,
     spreadsheetId: savedCloud.spreadsheetId || DEFAULT_CLOUD.spreadsheetId,
-    spreadsheetUrl: savedCloud.spreadsheetUrl || DEFAULT_CLOUD.spreadsheetUrl
+    spreadsheetUrl: savedCloud.spreadsheetUrl || DEFAULT_CLOUD.spreadsheetUrl,
+    folderId: savedCloud.folderId || DEFAULT_CLOUD.folderId,
+    imageFolderId: savedCloud.imageFolderId || DEFAULT_CLOUD.imageFolderId,
+    videoFolderId: savedCloud.videoFolderId || DEFAULT_CLOUD.videoFolderId
   };
   state.cart = loadJson(STORAGE_KEYS.CART, []);
 
