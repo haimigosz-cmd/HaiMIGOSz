@@ -49,12 +49,12 @@ const DEFAULT_CUSTOMERS = [
 ];
 
 const DEFAULT_CLOUD = {
-  connected: false,
+  connected: true,
   webhookUrl: '',
   ownerGmail: '',
   spreadsheetId: '1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho',
   spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho/edit',
-  folderId: '1rUmi5FmmJ5UL3fIGb7cdkWSNmBIzD4vQ',
+  folderId: '1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q',
   imageFolderId: '1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q',
   imageFolderUrl: 'https://drive.google.com/drive/folders/1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q?hl=ID',
   videoFolderId: '1fVo0HBqdwmsha11u7tJxrPFLxQkEJ2SH',

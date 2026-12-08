@@ -320,18 +320,19 @@ async function uploadMediaToGoogleDrive(file, statusElId, mediaKind = '') {
   if (!file) return null;
 
   const isVideo = mediaKind === 'video' || String(file.type || '').startsWith('video/');
-  const targetFolderId = isVideo
-    ? (state.cloud.videoFolderId || state.cloud.folderId || DEFAULT_CLOUD.videoFolderId)
-    : (state.cloud.imageFolderId || state.cloud.folderId || DEFAULT_CLOUD.imageFolderId);
+  const imageFolderId = state.cloud.imageFolderId || '1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q';
+  const videoFolderId = state.cloud.videoFolderId || '1fVo0HBqdwmsha11u7tJxrPFLxQkEJ2SH';
+  const targetFolderId = isVideo ? videoFolderId : imageFolderId;
+  const targetFolderLabel = isVideo ? 'Folder Video Promo Google Drive' : 'Folder Image Menu Google Drive';
 
   const webhookUrl = getCleanWebhookUrl();
-  if (!state.cloud.connected || !webhookUrl || !validateAppsScriptExecUrl(webhookUrl)) {
-    if (statusEl) statusEl.textContent = 'Hubungkan Cloud & Web App (.../exec) untuk upload ke Google Drive';
-    showToast('Hubungkan Google Apps Script Web App terlebih dahulu agar file masuk ke Google Drive.', 'warning');
+  if (!webhookUrl || !validateAppsScriptExecUrl(webhookUrl)) {
+    if (statusEl) statusEl.textContent = 'Atur URL Web App (.../exec) di tab Cloud untuk upload ke Google Drive';
+    showToast('Atur URL Web App Google Apps Script (.../exec) terlebih dahulu agar file lokal tersimpan langsung ke ' + targetFolderLabel + '.', 'warning');
     return null;
   }
 
-  if (statusEl) statusEl.textContent = 'Mengupload ke Google Drive...';
+  if (statusEl) statusEl.textContent = `Mengupload ke ${targetFolderLabel}...`;
   try {
     const base64Data = await fileToBase64(file);
     const res = await fetch(webhookUrl, {
@@ -341,9 +342,9 @@ async function uploadMediaToGoogleDrive(file, statusElId, mediaKind = '') {
       body: JSON.stringify({
         action: 'upload_media',
         mediaKind: isVideo ? 'promo_video' : 'menu_image',
-        folderId: targetFolderId || undefined,
-        imageFolderId: state.cloud.imageFolderId || DEFAULT_CLOUD.imageFolderId,
-        videoFolderId: state.cloud.videoFolderId || DEFAULT_CLOUD.videoFolderId,
+        folderId: targetFolderId,
+        imageFolderId,
+        videoFolderId,
         fileName: file.name,
         mimeType: file.type,
         base64Data
@@ -357,9 +358,12 @@ async function uploadMediaToGoogleDrive(file, statusElId, mediaKind = '') {
     const driveId = data.fileId;
     const displayUrl = normalizeDriveMediaUrl(driveId, isVideo ? 'video' : 'image');
     await saveMediaBlobToCache(`drive_${driveId}`, file, { fileId: driveId, kind: isVideo ? 'video' : 'image' });
-    if (statusEl) statusEl.textContent = 'Tersimpan di Google Drive & Cache Offline';
-    showToast(`File ${file.name} tersimpan di Google Drive & siap offline!`, 'success');
-    return { fileId: driveId, url: displayUrl };
+    state.cloud.lastSync = new Date().toISOString();
+    saveJson(STORAGE_KEYS.CLOUD, state.cloud);
+    updateCloudIndicators();
+    if (statusEl) statusEl.textContent = `Tersimpan di Google Drive (${targetFolderLabel})`;
+    showToast(`File "${file.name}" tersimpan ke ${targetFolderLabel}!`, 'success');
+    return { fileId: driveId, url: displayUrl, fileName: file.name };
   } catch (err) {
     if (statusEl) statusEl.textContent = 'Gagal upload ke Google Drive';
     showToast('Gagal upload ke Google Drive: ' + err.message, 'error');
@@ -498,8 +502,8 @@ async function saveCloudConfig(e) {
   const rawVideoFolder = document.getElementById('cloud-video-folder-url').value.trim() || DEFAULT_CLOUD.videoFolderUrl;
 
   const spreadsheetId = extractGoogleIdFromInput(rawSpreadsheet) || DEFAULT_CLOUD.spreadsheetId;
-  const imageFolderId = extractGoogleIdFromInput(rawImageFolder) || DEFAULT_CLOUD.imageFolderId;
-  const videoFolderId = extractGoogleIdFromInput(rawVideoFolder) || DEFAULT_CLOUD.videoFolderId;
+  const imageFolderId = extractGoogleIdFromInput(rawImageFolder) || '1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q';
+  const videoFolderId = extractGoogleIdFromInput(rawVideoFolder) || '1fVo0HBqdwmsha11u7tJxrPFLxQkEJ2SH';
 
   if (!validateAppsScriptExecUrl(webhookUrl)) {
     showToast('Gunakan URL Web App Google Apps Script yang valid (.../exec).', 'warning');
@@ -645,8 +649,8 @@ async function pullFromCloud(notify = true) {
   try {
     const sep = webhookUrl.includes('?') ? '&' : '?';
     const sid = getCleanSpreadsheetId();
-    const imgFid = state.cloud?.imageFolderId || DEFAULT_CLOUD.imageFolderId;
-    const vidFid = state.cloud?.videoFolderId || DEFAULT_CLOUD.videoFolderId;
+    const imgFid = state.cloud?.imageFolderId || '1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q';
+    const vidFid = state.cloud?.videoFolderId || '1fVo0HBqdwmsha11u7tJxrPFLxQkEJ2SH';
     const query = `action=pull_all&spreadsheetId=${encodeURIComponent(sid)}&imageFolderId=${encodeURIComponent(imgFid)}&videoFolderId=${encodeURIComponent(vidFid)}`;
     const res = await fetch(`${webhookUrl}${sep}${query}`, {
       method: 'GET',
