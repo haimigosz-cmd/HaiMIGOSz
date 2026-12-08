@@ -7,7 +7,8 @@ const STORAGE_KEYS = {
   CLOUD: 'haimigosz_cloud_v5',
   CART: 'haimigosz_cart_v5',
   CUSTOMERS: 'haimigosz_customers_v5',
-  CUSTOMER_SESSION: 'haimigosz_customer_session_v5'
+  CUSTOMER_SESSION: 'haimigosz_customer_session_v5',
+  MEDIA_AUDIT: 'haimigosz_media_audit_v8'
 };
 
 const OFFLINE_IMAGE_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -93,8 +94,15 @@ const state = {
   cart: [],
   session: null,
   activeBoTab: 'orders',
+  mediaAudit: {
+    lastImageSetter: null,
+    lastVideoSetter: null,
+    history: []
+  },
   pendingUploadedMenuUrl: '',
-  pendingUploadedPromoUrl: ''
+  pendingUploadedMenuFileId: '',
+  pendingUploadedPromoUrl: '',
+  pendingUploadedPromoFileId: ''
 };
 
 function loadJson(key, fallback) {

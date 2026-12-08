@@ -62,20 +62,27 @@ function enterBackoffice() {
   document.getElementById('bo-session-badge').textContent = isAdmin ? `ADMIN • ${state.session.username}` : `KASIR • ${state.session.name}`;
   document.getElementById('pos-shift-label').textContent = isAdmin ? 'Mode Admin' : `Kasir Bertugas: ${state.session.name}`;
 
+  const canManageMenuImages = isAdmin || isStaffLoggedIn();
   document.querySelectorAll('.admin-only-nav, .admin-only-control').forEach(el => {
     el.classList.toggle('hidden', !isAdmin);
   });
 
-  switchBoTab(isAdmin ? state.activeBoTab : 'orders');
+  const allowedTab = (!isAdmin && state.activeBoTab !== 'orders' && state.activeBoTab !== 'menus')
+    ? 'orders'
+    : state.activeBoTab;
+  switchBoTab(allowedTab);
   populatePosMenuSelect();
   renderBoOrders();
-  if (isAdmin) {
+  if (canManageMenuImages) {
     renderBoMenus();
+    renderMediaAuditPanel();
+  }
+  if (isAdmin) {
     renderBoPromos();
     loadSettingsForm();
     renderAdminUsersTable();
-    updateCloudIndicators();
   }
+  updateCloudIndicators();
 }
 
 function toggleBoSidebar(forceOpen) {
@@ -89,7 +96,11 @@ function toggleBoSidebar(forceOpen) {
 }
 
 function switchBoTab(tabName) {
-  if (tabName !== 'orders' && !isAdminLoggedIn()) {
+  const canAccessMenus = isAdminLoggedIn() || isStaffLoggedIn();
+  if (tabName === 'menus' && !canAccessMenus) {
+    showToast('Akses pengaturan gambar menu khusus Admin & Staf Kasir.', 'warning');
+    tabName = 'orders';
+  } else if (tabName !== 'orders' && tabName !== 'menus' && !isAdminLoggedIn()) {
     showToast('Akses tab ini khusus Admin.', 'warning');
     tabName = 'orders';
   }
@@ -253,7 +264,11 @@ function renderBoOrders() {
 
 async function saveMenuItem(e) {
   e.preventDefault();
-  if (!isAdminLoggedIn()) return showToast('Hanya Admin yang dapat mengubah menu.', 'error');
+  const isAdm = isAdminLoggedIn();
+  const isStf = isStaffLoggedIn();
+  if (!isAdm && !isStf) {
+    return showToast('Hanya Admin & Staf Kasir yang dapat mengatur gambar menu.', 'error');
+  }
 
   const editId = document.getElementById('menu-edit-id').value;
   const name = document.getElementById('menu-name-input').value.trim();
@@ -261,6 +276,10 @@ async function saveMenuItem(e) {
   const price = Number(document.getElementById('menu-price-input').value);
   const rawImg = document.getElementById('menu-img-input').value.trim() || state.pendingUploadedMenuUrl;
   const driveId = getDriveFileId(state.pendingUploadedMenuFileId || rawImg);
+
+  if (!isAdm && !editId) {
+    return showToast('Staf Kasir dapat mengatur gambar pada menu yang tersedia (klik Edit pada menu).', 'warning');
+  }
 
   if (rawImg && !driveId) {
     return showToast('Gambar menu wajib berasal dari Google Drive (upload file atau tempel link Google Drive).', 'warning');
@@ -271,12 +290,15 @@ async function saveMenuItem(e) {
   if (editId) {
     const item = state.menus.find(m => m.id === editId);
     if (item) {
-      item.name = name;
-      item.category = category;
-      item.price = price;
+      if (isAdm) {
+        item.name = name;
+        item.category = category;
+        item.price = price;
+      }
       if (driveId) {
         item.driveFileId = driveId;
         item.image = normalizedImg;
+        recordMediaAudit('image', item.name || name, normalizedImg);
       }
     }
   } else {
@@ -289,6 +311,9 @@ async function saveMenuItem(e) {
       driveFileId: driveId || '',
       image: normalizedImg
     });
+    if (driveId) {
+      recordMediaAudit('image', name, normalizedImg);
+    }
   }
 
   saveJson(STORAGE_KEYS.MENUS, state.menus);
@@ -298,7 +323,7 @@ async function saveMenuItem(e) {
   populatePosMenuSelect();
   if (driveId) cacheDriveFileOffline(driveId, 'image', normalizedImg);
   await syncAllToCloud(false);
-  showToast('Menu & gambar Google Drive berhasil disimpan & disinkronkan!', 'success');
+  showToast('Gambar & data menu berhasil disimpan & dicatat di riwayat!', 'success');
 }
 
 function editMenuItem(id) {
@@ -379,6 +404,7 @@ async function addPromoVideo(e) {
     driveFileId: driveId,
     url: normalizedUrl
   });
+  recordMediaAudit('video', title, normalizedUrl);
   saveJson(STORAGE_KEYS.PROMOS, state.promos);
   state.pendingUploadedPromoUrl = '';
   state.pendingUploadedPromoFileId = '';
@@ -549,4 +575,67 @@ function promptPasswordChange(role, identifier) {
   if (!nextPass) return;
   if (nextPass.trim().length < 4) return showToast('Password minimal 4 karakter.', 'warning');
   updateUserPasswordByAdmin(role, identifier, nextPass.trim());
+}
+
+
+function renderMediaAuditPanel() {
+  const summaryEl = document.getElementById('media-audit-summary');
+  const historyEl = document.getElementById('media-audit-history');
+  if (!summaryEl || !historyEl) return;
+
+  const audit = state.mediaAudit || { lastImageSetter: null, lastVideoSetter: null, history: [] };
+  const imgActor = audit.lastImageSetter;
+  const vidActor = audit.lastVideoSetter;
+
+  const renderCard = (label, item, badgeClass) => {
+    if (!item) {
+      return `
+        <div class="p-3.5 rounded-xl border border-stone-200 bg-stone-50">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-700">${label}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-stone-200 text-stone-600">Belum Tercatat</span>
+          </div>
+          <p class="text-xs text-stone-400 mt-1.5">Belum ada perubahan ${label.toLowerCase()} yang tercatat.</p>
+        </div>
+      `;
+    }
+    const timeText = `${new Date(item.timestamp).toLocaleDateString('id-ID')} • ${formatSyncClockDot(item.timestamp)}`;
+    return `
+      <div class="p-3.5 rounded-xl border border-stone-200 bg-stone-50 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-stone-900">${label}</span>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(item.actorRoleLabel)}</span>
+        </div>
+        <p class="text-xs text-stone-800">Diatur oleh: <strong>${escapeHtml(item.actorName)}</strong> (${escapeHtml(item.actorUsername)})</p>
+        <p class="text-[11px] text-stone-600 truncate">Item: <strong>${escapeHtml(item.targetTitle || '-')}</strong></p>
+        <p class="text-[11px] text-stone-500 font-mono">Waktu: ${escapeHtml(timeText)}</p>
+      </div>
+    `;
+  };
+
+  summaryEl.innerHTML =
+    renderCard('Pengatur Terakhir Image Menu', imgActor, 'bg-brand-100 text-brand-800') +
+    renderCard('Pengatur Terakhir Video Promo', vidActor, 'bg-emerald-100 text-emerald-800');
+
+  const items = Array.isArray(audit.history) ? audit.history.slice(0, 10) : [];
+  if (!items.length) {
+    historyEl.innerHTML = `<p class="py-3 text-stone-400">Belum ada log aktivitas pengaturan image atau video.</p>`;
+    return;
+  }
+
+  historyEl.innerHTML = items.map(h => {
+    const kindLabel = h.kind === 'video' ? 'VIDEO' : 'IMAGE';
+    const kindBadge = h.kind === 'video' ? 'bg-emerald-100 text-emerald-800' : 'bg-brand-100 text-brand-800';
+    const clock = formatSyncClockDot(h.timestamp);
+    return `
+      <div class="py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded ${kindBadge}">${kindLabel}</span>
+          <span class="font-semibold text-stone-800">${escapeHtml(h.targetTitle || '-')}</span>
+          <span class="text-stone-500">oleh <strong>${escapeHtml(h.actorName)}</strong> (${escapeHtml(h.actorRoleLabel)})</span>
+        </div>
+        <span class="font-mono text-[11px] text-stone-500">${escapeHtml(clock)}</span>
+      </div>
+    `;
+  }).join('');
 }

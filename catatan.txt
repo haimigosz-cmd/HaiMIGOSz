@@ -1,0 +1,98 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2908
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\froman\fcharset0 Times-Bold;\f1\fmodern\fcharset0 Courier;\f2\froman\fcharset0 Times-Roman;
+}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;}
+{\*\listtable{\list\listtemplateid1\listhybrid{\listlevel\levelnfc23\levelnfcn23\leveljc0\leveljcn0\levelfollow0\levelstartat0\levelspace360\levelindent0{\*\levelmarker \{disc\}}{\leveltext\leveltemplateid1\'01\uc0\u8226 ;}{\levelnumbers;}\fi-360\li720\lin720 }{\listname ;}\listid1}
+{\list\listtemplateid2\listhybrid{\listlevel\levelnfc0\levelnfcn0\leveljc0\leveljcn0\levelfollow0\levelstartat1\levelspace360\levelindent0{\*\levelmarker \{decimal\}}{\leveltext\leveltemplateid101\'01\'00;}{\levelnumbers\'01;}\fi-360\li720\lin720 }{\listname ;}\listid2}}
+{\*\listoverridetable{\listoverride\listid1\listoverridecount0\ls1}{\listoverride\listid2\listoverridecount0\ls2}}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\sa280\partightenfactor0
+
+\f0\b\fs28 \cf0 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 Struktur File Terpisah & Terintegrasi\
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+\ls1\ilvl0
+\f1\b0\fs26 \cf0 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 index.html
+\f2\fs24  \'97 Struktur halaman, modal, dan urutan pemuatan modul skrip.\
+\ls1\ilvl0
+\f1\fs26 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 js/config.js
+\f2\fs24  \'97 Kunci 
+\f1\fs26 localStorage
+\f2\fs24 , nilai bawaan, 
+\f1\fs26 state
+\f2\fs24  bersama, format rupiah, dan helper dasar.\
+\ls1\ilvl0
+\f1\fs26 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 js/cloud-media.js
+\f2\fs24  \'97 Sinkronisasi data ke/dari Google Spreadsheet serta upload gambar/video ke Google Drive.\
+\ls1\ilvl0
+\f1\fs26 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 js/notifications.js
+\f2\fs24  \'97 Pengiriman notifikasi WhatsApp (
+\f1\fs26 wa.me
+\f2\fs24  & webhook) dan pengecekan otomatis pembatalan pesanan belum dibayar setelah 2 menit.\
+\ls1\ilvl0
+\f1\fs26 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 js/customer-store.js
+\f2\fs24  \'97 Akun pelanggan, katalog menu & promo, keranjang, checkout terkunci, pembatalan bersyarat, riwayat proses, dan struk.\
+\ls1\ilvl0
+\f1\fs26 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 js/backoffice-pos.js
+\f2\fs24  \'97 Login internal (Admin & Kasir), POS kasir, status/pembayaran pesanan, CRUD menu & promo, serta pengaturan akun & password oleh Admin.\
+\ls1\ilvl0
+\f1\fs26 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 js/app-bootstrap.js
+\f2\fs24  \'97 Inisialisasi awal dan interval pengecekan berjalan.\
+\ls1\ilvl0
+\f1\fs26 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 apps_script/Code.gs
+\f2\fs24  \'97 Endpoint backend Google Apps Script untuk Spreadsheet & Google Drive.\
+\ls1\ilvl0
+\f1\fs26 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 README.md
+\f2\fs24  \'97 Panduan singkat struktur dan alur upgrade modul.\
+\pard\pardeftab720\sa280\partightenfactor0
+
+\f0\b\fs28 \cf0 Cara Upgrade Aman ke Depannya\
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+\ls2\ilvl0
+\fs24 \cf0 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	1	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 Edit per modul:
+\f2\b0  Saat ingin mengubah aturan notifikasi WA atau timer 2 menit, cukup ubah 
+\f1\fs26 js/notifications.js
+\f2\fs24 ; untuk alur toko/checkout, cukup ubah 
+\f1\fs26 js/customer-store.js
+\f2\fs24 ; untuk fitur kasir/admin, cukup ubah 
+\f1\fs26 js/backoffice-pos.js
+\f2\fs24 .\
+\ls2\ilvl0
+\f0\b \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	2	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 Jaga kontrak bersama:
+\f2\b0  Pertahankan nama fungsi global yang dipanggil 
+\f1\fs26 onclick
+\f2\fs24 /
+\f1\fs26 onsubmit
+\f2\fs24  di 
+\f1\fs26 index.html
+\f2\fs24  serta struktur properti pada objek 
+\f1\fs26 state
+\f2\fs24  agar modul lain tetap kompatibel.\
+\ls2\ilvl0
+\f0\b \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	3	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 Jalankan lewat web server lokal:
+\f2\b0  Karena file 
+\f1\fs26 .js
+\f2\fs24  dan 
+\f1\fs26 apps_script/Code.gs
+\f2\fs24  dimuat terpisah dari 
+\f1\fs26 index.html
+\f2\fs24 , jalankan folder ini melalui web server lokal (misalnya VS Code Live Server, 
+\f1\fs26 npx serve
+\f2\fs24 , atau 
+\f1\fs26 python -m http.server
+\f2\fs24 ) agar browser memuat semua modul dengan lancar.\
+}

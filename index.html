@@ -48,7 +48,7 @@
 <body class="bg-stone-50 text-stone-800 antialiased selection:bg-brand-100 selection:text-brand-700">
 
 <!-- Top Notification Banner -->
-<div id="cloud-status-banner" class="bg-stone-900 text-stone-100 text-xs px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-stone-800">
+<div id="cloud-status-banner" class="hidden bg-stone-900 text-stone-100 text-xs px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-stone-800">
   <div class="flex items-center gap-2">
     <span id="cloud-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
     <span id="cloud-banner-text">Mode Lokal Aktif — Hubungkan Google Apps Script Webhook untuk sinkronisasi cloud lintas perangkat.</span>
@@ -323,8 +323,8 @@
           <span>Pesanan &amp; Kasir (POS)</span>
           <span id="bo-pending-count" class="text-xs px-2 py-0.5 rounded-full bg-brand-600 text-white">0</span>
         </button>
-        <button type="button" data-bo-tab="menus" onclick="switchBoTab('menus')" class="bo-nav-btn admin-only-nav w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-stone-700 hover:bg-stone-100">
-          <span>Manajemen Menu</span>
+        <button type="button" data-bo-tab="menus" onclick="switchBoTab('menus')" class="bo-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-stone-700 hover:bg-stone-100">
+          <span>Gambar &amp; Menu</span>
         </button>
         <button type="button" data-bo-tab="promos" onclick="switchBoTab('promos')" class="bo-nav-btn admin-only-nav w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-stone-700 hover:bg-stone-100">
           <span>Video Promo</span>
@@ -432,6 +432,17 @@
           </form>
         </div>
         <div id="bo-menu-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="media-audit-panel" class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+            <div>
+              <h4 class="font-bold text-base text-stone-900">Riwayat Pengatur Terakhir Image &amp; Video</h4>
+              <p class="text-xs text-stone-500">Mencatat peran (Admin / Staf Kasir), nama pengguna, dan waktu terakhir mengatur gambar menu maupun video promo.</p>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 font-medium">Audit Log Media</span>
+          </div>
+          <div id="media-audit-summary" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <div id="media-audit-history" class="divide-y divide-stone-100 text-xs"></div>
+        </div>
       </section>
 
       <section id="bo-tab-promos" class="bo-tab-panel hidden space-y-6">

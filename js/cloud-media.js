@@ -195,30 +195,88 @@ async function preCacheAllDriveMedia() {
   await Promise.allSettled(tasks);
 }
 
+function formatSyncClockDot(isoStr) {
+  const d = isoStr ? new Date(isoStr) : new Date();
+  if (Number.isNaN(d.getTime())) return '00.00.00';
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  const ss = String(d.getSeconds()).padStart(2, '0');
+  return `${hh}.${mm}.${ss}`;
+}
+
+function getCurrentInternalActor() {
+  if (state.session && (state.session.role === 'admin' || state.session.role === 'staff')) {
+    return {
+      role: state.session.role,
+      roleLabel: state.session.role === 'admin' ? 'Admin' : 'Staf Kasir',
+      username: state.session.username || '',
+      name: state.session.name || state.session.username || ''
+    };
+  }
+  return null;
+}
+
+function recordMediaAudit(kind, targetTitle, fileNameOrUrl = '') {
+  const actor = getCurrentInternalActor();
+  if (!actor) return;
+  const entry = {
+    kind: kind === 'video' ? 'video' : 'image',
+    targetTitle: String(targetTitle || '').trim(),
+    fileNameOrUrl: String(fileNameOrUrl || '').trim(),
+    actorName: actor.name,
+    actorUsername: actor.username,
+    actorRole: actor.role,
+    actorRoleLabel: actor.roleLabel,
+    timestamp: new Date().toISOString()
+  };
+  if (!state.mediaAudit || typeof state.mediaAudit !== 'object') {
+    state.mediaAudit = { lastImageSetter: null, lastVideoSetter: null, history: [] };
+  }
+  if (entry.kind === 'video') {
+    state.mediaAudit.lastVideoSetter = entry;
+  } else {
+    state.mediaAudit.lastImageSetter = entry;
+  }
+  state.mediaAudit.history = [entry, ...(state.mediaAudit.history || [])].slice(0, 50);
+  saveJson(STORAGE_KEYS.MEDIA_AUDIT, state.mediaAudit);
+  if (typeof renderMediaAuditPanel === 'function') {
+    renderMediaAuditPanel();
+  }
+}
+
 function updateCloudIndicators() {
   const active = Boolean(state.cloud.connected && state.cloud.webhookUrl);
   const online = navigator.onLine;
+  const isInternal = Boolean(state.session && (state.session.role === 'admin' || state.session.role === 'staff'));
+
+  const banner = document.getElementById('cloud-status-banner');
   const dot = document.getElementById('cloud-dot');
   const bannerText = document.getElementById('cloud-banner-text');
   const boInd = document.getElementById('bo-cloud-indicator');
   const detailStatus = document.getElementById('cloud-detail-status');
 
+  // Auto-Sync status banner is visible ONLY for Admin & Staf
+  if (banner) {
+    banner.classList.toggle('hidden', !isInternal);
+  }
+
   if (dot) {
     dot.className = `inline-block w-2.5 h-2.5 rounded-full ${!online ? 'bg-sky-400' : (active ? 'bg-emerald-400' : 'bg-amber-400')}`;
   }
-  if (bannerText) {
-    const gmailLabel = state.cloud.ownerGmail ? ` • Akun: ${state.cloud.ownerGmail}` : '';
+  if (bannerText && isInternal) {
+    const syncClock = formatSyncClockDot(state.cloud.lastSync || new Date().toISOString());
     if (!online) {
-      bannerText.textContent = 'Mode Offline Aktif — Gambar & video menu dimuat dari cache lokal perangkat; auto-sync berjalan saat online.';
+      bannerText.textContent = `Mode Offline Aktif • Sync: ${syncClock}`;
+    } else if (active) {
+      bannerText.textContent = `Auto-Sync Google Drive & Spreadsheet Aktif • Sync: ${syncClock}`;
     } else {
-      bannerText.textContent = active
-        ? `Auto-Sync Google Drive & Spreadsheet Aktif${gmailLabel}${state.cloud.lastSync ? ' • Sync: ' + new Date(state.cloud.lastSync).toLocaleTimeString('id-ID') : ''}`
-        : 'Mode Lokal Aktif — Hubungkan Google Apps Script Webhook untuk sinkronisasi Google Drive otomatis.';
+      bannerText.textContent = `Auto-Sync Google Drive & Spreadsheet (Belum Terhubung) • Sync: ${syncClock}`;
     }
   }
   if (boInd) {
+    const syncClock = formatSyncClockDot(state.cloud.lastSync || new Date().toISOString());
     boInd.innerHTML = active
-      ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${online ? 'Auto-Sync Aktif' : 'Offline Cache'}</span>`
+      ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${online ? `Auto-Sync Aktif • ${syncClock}` : `Offline Cache • ${syncClock}`}</span>`
       : `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Belum Terhubung Cloud</span>`;
     boInd.className = active
       ? 'hidden md:inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/50'
@@ -542,7 +600,8 @@ async function syncAllToCloud(notify = true) {
         orders: state.orders,
         menus: state.menus,
         promos: state.promos,
-        customers: state.customers
+        customers: state.customers,
+        mediaAudit: state.mediaAudit
       })
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -646,6 +705,15 @@ async function pullFromCloud(notify = true) {
     }
     if (data.ownerGmail && !state.cloud.ownerGmail) {
       state.cloud.ownerGmail = String(data.ownerGmail).trim();
+    }
+    if (data.mediaAudit && typeof data.mediaAudit === 'object') {
+      state.mediaAudit = {
+        lastImageSetter: data.mediaAudit.lastImageSetter || state.mediaAudit?.lastImageSetter || null,
+        lastVideoSetter: data.mediaAudit.lastVideoSetter || state.mediaAudit?.lastVideoSetter || null,
+        history: Array.isArray(data.mediaAudit.history) ? data.mediaAudit.history : (state.mediaAudit?.history || [])
+      };
+      saveJson(STORAGE_KEYS.MEDIA_AUDIT, state.mediaAudit);
+      if (typeof renderMediaAuditPanel === 'function') renderMediaAuditPanel();
     }
 
     renderMenus();

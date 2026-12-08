@@ -225,9 +225,16 @@ function pullAllData(spreadsheetId, imageFolderId, videoFolderId) {
   });
 
   let ownerGmail = '';
+  let mediaAudit = null;
   staffRows.forEach(row => {
-    if (String(row.record_type || '').toUpperCase().trim() === 'CLOUD_CONFIG' && String(row.key_or_id || '').trim() === 'OWNER_GMAIL') {
+    const rType = String(row.record_type || '').toUpperCase().trim();
+    const rKey = String(row.key_or_id || '').trim();
+    if (rType === 'CLOUD_CONFIG' && rKey === 'OWNER_GMAIL') {
       ownerGmail = String(row.username || '').trim();
+    } else if (rType === 'MEDIA_AUDIT' && rKey === 'LAST_SETTERS') {
+      try {
+        if (row.value_json) mediaAudit = JSON.parse(row.value_json);
+      } catch (e) {}
     }
   });
 
@@ -240,6 +247,7 @@ function pullAllData(spreadsheetId, imageFolderId, videoFolderId) {
     ok: true,
     spreadsheetId: ss.getId(),
     ownerGmail,
+    mediaAudit,
     driveImages,
     driveVideos,
     menus,
@@ -392,6 +400,22 @@ function syncAllPayload(payload) {
       updated_at: nowIso
     }));
     writeObjectsToSheet(promosSheet, promoRows);
+  }
+
+  if (payload.mediaAudit && typeof payload.mediaAudit === 'object') {
+    const staffSettingsSheet = ensureSheetWithHeaders(ss, 'Staff_Settings');
+    const rows = getRowsAsObjects(staffSettingsSheet);
+    const auditJson = JSON.stringify(payload.mediaAudit);
+    const existingIdx = rows.findIndex(r => String(r.record_type || '').toUpperCase() === 'MEDIA_AUDIT' && String(r.key_or_id || '') === 'LAST_SETTERS');
+    if (existingIdx >= 0) {
+      staffSettingsSheet.getRange(existingIdx + 2, 1, 1, 8).setValues([[
+        'MEDIA_AUDIT', 'LAST_SETTERS', 'Riwayat Pengatur Image & Video', '', '', 'TRUE', auditJson, nowIso
+      ]]);
+    } else {
+      staffSettingsSheet.appendRow([
+        'MEDIA_AUDIT', 'LAST_SETTERS', 'Riwayat Pengatur Image & Video', '', '', 'TRUE', auditJson, nowIso
+      ]);
+    }
   }
 
   if (payload.ownerGmail) {

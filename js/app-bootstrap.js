@@ -5,6 +5,11 @@ function initApp() {
   state.promos = loadJson(STORAGE_KEYS.PROMOS, DEFAULT_PROMOS);
   state.customers = loadJson(STORAGE_KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
   state.customerSession = loadJson(STORAGE_KEYS.CUSTOMER_SESSION, null);
+  state.mediaAudit = loadJson(STORAGE_KEYS.MEDIA_AUDIT, {
+    lastImageSetter: null,
+    lastVideoSetter: null,
+    history: []
+  });
   state.settings = { ...structuredClone(DEFAULT_SETTINGS), ...loadJson(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS) };
   if (!Array.isArray(state.settings.staffAccounts) || !state.settings.staffAccounts.length) {
     state.settings.staffAccounts = structuredClone(DEFAULT_SETTINGS.staffAccounts);
