@@ -251,7 +251,7 @@ function renderBoOrders() {
   `).join('');
 }
 
-function saveMenuItem(e) {
+async function saveMenuItem(e) {
   e.preventDefault();
   if (!isAdminLoggedIn()) return showToast('Hanya Admin yang dapat mengubah menu.', 'error');
 
@@ -259,7 +259,14 @@ function saveMenuItem(e) {
   const name = document.getElementById('menu-name-input').value.trim();
   const category = document.getElementById('menu-cat-input').value;
   const price = Number(document.getElementById('menu-price-input').value);
-  const image = document.getElementById('menu-img-input').value.trim() || state.pendingUploadedMenuUrl;
+  const rawImg = document.getElementById('menu-img-input').value.trim() || state.pendingUploadedMenuUrl;
+  const driveId = getDriveFileId(state.pendingUploadedMenuFileId || rawImg);
+
+  if (rawImg && !driveId) {
+    return showToast('Gambar menu wajib berasal dari Google Drive (upload file atau tempel link Google Drive).', 'warning');
+  }
+
+  const normalizedImg = driveId ? normalizeDriveMediaUrl(driveId, 'image') : '';
 
   if (editId) {
     const item = state.menus.find(m => m.id === editId);
@@ -267,7 +274,10 @@ function saveMenuItem(e) {
       item.name = name;
       item.category = category;
       item.price = price;
-      if (image) item.image = image;
+      if (driveId) {
+        item.driveFileId = driveId;
+        item.image = normalizedImg;
+      }
     }
   } else {
     state.menus.push({
@@ -276,7 +286,8 @@ function saveMenuItem(e) {
       category,
       price,
       available: true,
-      image: image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'
+      driveFileId: driveId || '',
+      image: normalizedImg
     });
   }
 
@@ -285,7 +296,9 @@ function saveMenuItem(e) {
   renderMenus();
   renderBoMenus();
   populatePosMenuSelect();
-  showToast('Menu berhasil disimpan', 'success');
+  if (driveId) cacheDriveFileOffline(driveId, 'image', normalizedImg);
+  await syncAllToCloud(false);
+  showToast('Menu & gambar Google Drive berhasil disimpan & disinkronkan!', 'success');
 }
 
 function editMenuItem(id) {
@@ -350,20 +363,33 @@ function renderBoMenus() {
   `).join('');
 }
 
-function addPromoVideo(e) {
+async function addPromoVideo(e) {
   e.preventDefault();
   if (!isAdminLoggedIn()) return;
   const title = document.getElementById('promo-title-input').value.trim();
-  const url = document.getElementById('promo-url-input').value.trim() || state.pendingUploadedPromoUrl;
-  state.promos.unshift({ id: 'v-' + Date.now().toString().slice(-6), title, url });
+  const rawUrl = document.getElementById('promo-url-input').value.trim() || state.pendingUploadedPromoUrl;
+  const driveId = getDriveFileId(state.pendingUploadedPromoFileId || rawUrl);
+  if (!driveId) {
+    return showToast('Video promo wajib berasal dari Google Drive (upload video atau tempel link file Google Drive).', 'warning');
+  }
+  const normalizedUrl = normalizeDriveMediaUrl(driveId, 'video');
+  state.promos.unshift({
+    id: 'v-' + Date.now().toString().slice(-6),
+    title,
+    driveFileId: driveId,
+    url: normalizedUrl
+  });
   saveJson(STORAGE_KEYS.PROMOS, state.promos);
   state.pendingUploadedPromoUrl = '';
+  state.pendingUploadedPromoFileId = '';
   e.target.reset();
   const st = document.getElementById('promo-upload-status');
   if (st) st.textContent = '';
   renderPromos();
   renderBoPromos();
-  showToast('Video promo ditambahkan', 'success');
+  cacheDriveFileOffline(driveId, 'video', normalizedUrl);
+  await syncAllToCloud(false);
+  showToast('Video promo Google Drive ditambahkan & disinkronkan!', 'success');
 }
 
 function deletePromoVideo(id) {

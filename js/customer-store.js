@@ -169,6 +169,48 @@ function logoutCustomer() {
   showToast('Akun pelanggan telah keluar.', 'info');
 }
 
+async function hydrateOfflineMenuImages() {
+  const imgs = document.querySelectorAll('img[data-drive-id]');
+  for (const img of imgs) {
+    const id = img.getAttribute('data-drive-id');
+    if (!id) continue;
+    const cached = await getCachedMediaObjectUrl(`drive_${id}`);
+    if (cached && img.src !== cached) {
+      img.src = cached;
+    } else if (navigator.onLine) {
+      cacheDriveFileOffline(id, 'image').then((url) => {
+        if (url && img.src !== url) img.src = url;
+      });
+    }
+  }
+}
+
+async function hydrateOfflinePromoVideos() {
+  const vids = document.querySelectorAll('video[data-drive-id]');
+  for (const vid of vids) {
+    const id = vid.getAttribute('data-drive-id');
+    if (!id) continue;
+    const cached = await getCachedMediaObjectUrl(`drive_${id}`);
+    if (cached) {
+      vid.src = cached;
+      vid.classList.remove('hidden');
+      const wrap = vid.closest('[data-promo-media-wrap]');
+      const iframe = wrap?.querySelector('iframe');
+      if (iframe) iframe.classList.add('hidden');
+    } else if (navigator.onLine) {
+      cacheDriveFileOffline(id, 'video').then((url) => {
+        if (url) {
+          vid.src = url;
+          vid.classList.remove('hidden');
+          const wrap = vid.closest('[data-promo-media-wrap]');
+          const iframe = wrap?.querySelector('iframe');
+          if (iframe) iframe.classList.add('hidden');
+        }
+      });
+    }
+  }
+}
+
 function renderMenus() {
   const grid = document.getElementById('menu-grid');
   if (!grid) return;
@@ -188,12 +230,23 @@ function renderMenus() {
 
   grid.innerHTML = filtered.map(m => {
     const available = m.available !== false;
+    const driveId = getDriveFileId(m.driveFileId || m.image);
+    const cachedSrc = driveId ? (blobUrlRegistry.get(`drive_${driveId}`) || '') : '';
+    const initialSrc = cachedSrc || (driveId && navigator.onLine ? normalizeDriveMediaUrl(driveId, 'image') : OFFLINE_IMAGE_PLACEHOLDER);
+
     return `
       <article class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm flex flex-col justify-between">
         <div>
           <div class="h-44 bg-stone-200 relative overflow-hidden">
-            <img src="${escapeHtml(m.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80')}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover ${available ? '' : 'grayscale opacity-60'}" />
+            <img
+              src="${escapeHtml(initialSrc)}"
+              data-drive-id="${escapeHtml(driveId)}"
+              onerror="this.onerror=null;this.src=OFFLINE_IMAGE_PLACEHOLDER;"
+              alt="${escapeHtml(m.name)}"
+              class="w-full h-full object-cover ${available ? '' : 'grayscale opacity-60'}"
+            />
             <span class="absolute top-3 left-3 bg-white/95 text-stone-700 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm">${escapeHtml(m.category)}</span>
+            ${driveId ? `<span class="absolute bottom-2.5 right-2.5 bg-stone-900/75 text-white text-[10px] px-2 py-0.5 rounded-full">Google Drive</span>` : ''}
             ${!available ? `<span class="absolute top-3 right-3 bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">Habis</span>` : ''}
           </div>
           <div class="p-4">
@@ -209,29 +262,48 @@ function renderMenus() {
       </article>
     `;
   }).join('');
+
+  hydrateOfflineMenuImages();
 }
 
 function renderPromos() {
   const grid = document.getElementById('promo-grid');
   if (!grid) return;
-  if (!state.promos.length) {
-    grid.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-6 text-sm text-stone-500">Belum ada video promo aktif.</div>`;
+  const drivePromos = state.promos.filter(p => Boolean(getDriveFileId(p.driveFileId || p.url)));
+
+  if (!drivePromos.length) {
+    grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-stone-200 p-6 text-sm text-stone-500">Belum ada video di folder Google Drive (Menu&amp;Promo_Video). Upload video dari panel Admin atau langsung ke folder Google Drive lalu klik Sinkronkan Data.</div>`;
     return;
   }
-  grid.innerHTML = state.promos.map(p => {
-    const isDirectVideo = /^data:video\/|\.mp4(\?|$)|\.webm(\?|$)|\.ogg(\?|$)/i.test(p.url);
-    const mediaHtml = isDirectVideo
-      ? `<video src="${escapeHtml(p.url)}" controls class="w-full h-56 object-cover bg-black"></video>`
-      : `<iframe src="${escapeHtml(p.url)}" class="w-full h-56 bg-black" allowfullscreen loading="lazy"></iframe>`;
+
+  grid.innerHTML = drivePromos.map(p => {
+    const driveId = getDriveFileId(p.driveFileId || p.url);
+    const cachedVideo = driveId ? (blobUrlRegistry.get(`drive_${driveId}`) || '') : '';
+    const embedUrl = getDriveVideoEmbedUrl(driveId);
+
     return `
       <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
-        ${mediaHtml}
-        <div class="p-4">
+        <div data-promo-media-wrap class="relative w-full h-60 bg-black">
+          <video
+            data-drive-id="${escapeHtml(driveId)}"
+            src="${escapeHtml(cachedVideo)}"
+            controls
+            playsinline
+            preload="metadata"
+            class="w-full h-60 object-cover bg-black ${cachedVideo ? '' : 'hidden'}"
+          ></video>
+          ${(!cachedVideo && navigator.onLine && embedUrl) ? `<iframe src="${escapeHtml(embedUrl)}" class="w-full h-60 bg-black" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>` : ''}
+          ${(!cachedVideo && !navigator.onLine) ? `<div class="w-full h-60 flex items-center justify-center text-xs text-stone-300 px-4 text-center">Video Google Drive (${escapeHtml(p.title)}) akan otomatis diputar offline setelah sekali disinkronkan saat online.</div>` : ''}
+        </div>
+        <div class="p-4 flex items-center justify-between gap-2">
           <h3 class="font-semibold text-sm text-stone-900">${escapeHtml(p.title)}</h3>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Google Drive</span>
         </div>
       </div>
     `;
   }).join('');
+
+  hydrateOfflinePromoVideos();
 }
 
 function addToCart(menuId) {

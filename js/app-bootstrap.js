@@ -1,4 +1,4 @@
-// js/app-bootstrap.js — Application Initialization & Lifecycle Loop
+// js/app-bootstrap.js — Application Initialization, Auto-Sync & Offline Media Cache Loop
 function initApp() {
   state.menus = loadJson(STORAGE_KEYS.MENUS, DEFAULT_MENUS);
   state.orders = loadJson(STORAGE_KEYS.ORDERS, []);
@@ -13,13 +13,19 @@ function initApp() {
   state.cloud = {
     ...structuredClone(DEFAULT_CLOUD),
     ...savedCloud,
+    ownerGmail: savedCloud.ownerGmail || DEFAULT_CLOUD.ownerGmail,
     spreadsheetId: savedCloud.spreadsheetId || DEFAULT_CLOUD.spreadsheetId,
     spreadsheetUrl: savedCloud.spreadsheetUrl || DEFAULT_CLOUD.spreadsheetUrl,
     folderId: savedCloud.folderId || DEFAULT_CLOUD.folderId,
     imageFolderId: savedCloud.imageFolderId || DEFAULT_CLOUD.imageFolderId,
-    videoFolderId: savedCloud.videoFolderId || DEFAULT_CLOUD.videoFolderId
+    imageFolderUrl: savedCloud.imageFolderUrl || DEFAULT_CLOUD.imageFolderUrl,
+    videoFolderId: savedCloud.videoFolderId || DEFAULT_CLOUD.videoFolderId,
+    videoFolderUrl: savedCloud.videoFolderUrl || DEFAULT_CLOUD.videoFolderUrl
   };
   state.cart = loadJson(STORAGE_KEYS.CART, []);
+
+  // Purge any legacy non-Drive URLs immediately on startup
+  mergeDriveFolderMediaIntoState([], []);
 
   applySettingsToUi();
   updateCustomerAuthUi();
@@ -28,9 +34,10 @@ function initApp() {
   renderPromos();
   updateCartBadge();
   toggleCustAddressField();
+  startAutoSyncEngine();
 
   if (state.cloud.connected && state.cloud.webhookUrl) {
-    pullFromCloud(false);
+    runFullAutoSyncCycle();
   }
 }
 

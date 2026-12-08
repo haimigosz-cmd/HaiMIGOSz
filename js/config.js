@@ -10,16 +10,23 @@ const STORAGE_KEYS = {
   CUSTOMER_SESSION: 'haimigosz_customer_session_v5'
 };
 
+const OFFLINE_IMAGE_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">' +
+  '<rect width="800" height="500" fill="#f5f5f4"/>' +
+  '<rect x="24" y="24" width="752" height="452" rx="24" fill="#fff7ed" stroke="#fed7aa" stroke-width="3"/>' +
+  '<text x="400" y="235" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="bold" fill="#c2410c">HaiMIGOSz Menu</text>' +
+  '<text x="400" y="275" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#78716c">Menunggu Gambar dari Google Drive</text>' +
+  '</svg>'
+);
+
 const DEFAULT_MENUS = [
-  { id: 'm-1', name: 'Nasi Goreng Rempah HaiMIGOSz', category: 'Makanan Utama', price: 28000, available: true, image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm-2', name: 'Ayam Bakar Madu Pedas Manis', category: 'Makanan Utama', price: 35000, available: true, image: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm-3', name: 'Tahu Crispy Lada Garam', category: 'Camilan', price: 16000, available: true, image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80' },
-  { id: 'm-4', name: 'Es Teh Tarik Gula Aren', category: 'Minuman', price: 14000, available: true, image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80' }
+  { id: 'm-1', name: 'Nasi Goreng Rempah HaiMIGOSz', category: 'Makanan Utama', price: 28000, available: true, image: '', driveFileId: '' },
+  { id: 'm-2', name: 'Ayam Bakar Madu Pedas Manis', category: 'Makanan Utama', price: 35000, available: true, image: '', driveFileId: '' },
+  { id: 'm-3', name: 'Tahu Crispy Lada Garam', category: 'Camilan', price: 16000, available: true, image: '', driveFileId: '' },
+  { id: 'm-4', name: 'Es Teh Tarik Gula Aren', category: 'Minuman', price: 14000, available: true, image: '', driveFileId: '' }
 ];
 
-const DEFAULT_PROMOS = [
-  { id: 'v-1', title: 'Racikan Bumbu Rahasia Dapur HaiMIGOSz', url: 'https://www.youtube.com/embed/dQw4w9WgXcQ' }
-];
+const DEFAULT_PROMOS = [];
 
 const DEFAULT_SETTINGS = {
   storeName: 'HaiMIGOSz Culinary',
@@ -43,13 +50,28 @@ const DEFAULT_CUSTOMERS = [
 const DEFAULT_CLOUD = {
   connected: false,
   webhookUrl: '',
+  ownerGmail: '',
   spreadsheetId: '1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho',
   spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho/edit',
   folderId: '1rUmi5FmmJ5UL3fIGb7cdkWSNmBIzD4vQ',
   imageFolderId: '1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q',
+  imageFolderUrl: 'https://drive.google.com/drive/folders/1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q?hl=ID',
   videoFolderId: '1fVo0HBqdwmsha11u7tJxrPFLxQkEJ2SH',
+  videoFolderUrl: 'https://drive.google.com/drive/folders/1fVo0HBqdwmsha11u7tJxrPFLxQkEJ2SH?hl=ID',
   lastSync: null
 };
+
+function extractGoogleIdFromInput(input) {
+  const val = String(input || '').trim();
+  if (!val) return '';
+  const folderMatch = val.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (folderMatch) return folderMatch[1];
+  const fileMatch = val.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (fileMatch) return fileMatch[1];
+  const idParamMatch = val.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (idParamMatch) return idParamMatch[1];
+  return val;
+}
 
 const ORDER_FLOW_STEPS = [
   'Menunggu Konfirmasi',

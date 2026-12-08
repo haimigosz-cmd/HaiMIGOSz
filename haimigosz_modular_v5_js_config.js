@@ -41,11 +41,32 @@ const DEFAULT_CUSTOMERS = [
 ];
 
 const DEFAULT_CLOUD = {
+// js/config.js — Tambahan & Perbaikan Konfigurasi Cloud, Folder Media & Gmail
+const DEFAULT_CLOUD = {
   connected: false,
   webhookUrl: '',
-  spreadsheetId: '',
-  folderId: '',
+  ownerGmail: '',
+  spreadsheetId: '1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho',
+  spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho/edit',
+  folderId: '1rUmi5FmmJ5UL3fIGb7cdkWSNmBIzD4vQ',
+  imageFolderId: '1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q',
+  imageFolderUrl: 'https://drive.google.com/drive/folders/1HW4sak081nX1g5jQuxaFRuCPAH_0SG5q?hl=ID',
+  videoFolderId: '1fVo0HBqdwmsha11u7tJxrPFLxQkEJ2SH',
+  videoFolderUrl: 'https://drive.google.com/drive/folders/1fVo0HBqdwmsha11u7tJxrPFLxQkEJ2SH?hl=ID',
   lastSync: null
+};
+
+function extractGoogleIdFromInput(input) {
+  const val = String(input || '').trim();
+  if (!val) return '';
+  const folderMatch = val.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (folderMatch) return folderMatch[1];
+  const fileMatch = val.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (fileMatch) return fileMatch[1];
+  const idParamMatch = val.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (idParamMatch) return idParamMatch[1];
+  return val;
+}
 };
 
 const ORDER_FLOW_STEPS = [
