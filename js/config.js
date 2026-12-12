@@ -8,6 +8,7 @@ const STORAGE_KEYS = {
   CART: 'haimigosz_cart_v5',
   CUSTOMERS: 'haimigosz_customers_v5',
   CUSTOMER_SESSION: 'haimigosz_customer_session_v5',
+  INTERNAL_SESSION: 'haimigosz_internal_session_v12',
   MEDIA_AUDIT: 'haimigosz_media_audit_v8'
 };
 

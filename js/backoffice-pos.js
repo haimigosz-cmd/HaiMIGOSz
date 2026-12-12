@@ -37,6 +37,7 @@ function handleInternalLogin(e) {
     state.session = { role: 'staff', username: staffUser.username, name: staffUser.name || staffUser.username };
   }
 
+  saveJson(STORAGE_KEYS.INTERNAL_SESSION, state.session);
   closeInternalModal();
   document.getElementById('login-username').value = '';
   document.getElementById('login-password').value = '';
@@ -46,6 +47,7 @@ function handleInternalLogin(e) {
 
 function logoutInternal() {
   state.session = null;
+  try { localStorage.removeItem(STORAGE_KEYS.INTERNAL_SESSION); } catch (e) {}
   document.getElementById('backoffice-workspace').classList.add('hidden');
   showToast('Anda telah keluar dari portal internal.', 'info');
 }
@@ -69,7 +71,7 @@ function enterBackoffice() {
 
   const allowedTab = (!isAdmin && state.activeBoTab !== 'orders' && state.activeBoTab !== 'menus')
     ? 'orders'
-    : state.activeBoTab;
+    : (state.activeBoTab || 'orders');
   switchBoTab(allowedTab);
   populatePosMenuSelect();
   renderBoOrders();
@@ -166,6 +168,8 @@ async function updateOrderStatus(orderId, newStatus) {
   const order = state.orders.find(o => o.id === orderId);
   if (!order) return;
   order.status = newStatus;
+  order.localUpdatedAt = new Date().toISOString();
+  order.syncedToCloud = false;
   saveJson(STORAGE_KEYS.ORDERS, state.orders);
   if (state.cloud.connected && state.cloud.webhookUrl) {
     order.syncedToCloud = await sendOrderToCloud(order);
@@ -179,6 +183,8 @@ async function markOrderPaid(orderId, isPaid = true) {
   const order = state.orders.find(o => o.id === orderId);
   if (!order || order.status === 'Dibatalkan') return;
   order.paymentStatus = isPaid ? 'Lunas' : 'Belum Dibayar';
+  order.localUpdatedAt = new Date().toISOString();
+  order.syncedToCloud = false;
   if (isPaid && order.status === 'Menunggu Konfirmasi') {
     order.status = 'Diproses';
   }

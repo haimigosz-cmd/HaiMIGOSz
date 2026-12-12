@@ -556,6 +556,7 @@ async function sendOrderToCloud(order) {
   const webhookUrl = getCleanWebhookUrl();
   if (!state.cloud.connected || !webhookUrl || !navigator.onLine) return false;
   try {
+    order.localUpdatedAt = order.localUpdatedAt || new Date().toISOString();
     const res = await fetch(webhookUrl, {
       method: 'POST',
       redirect: 'follow',
@@ -663,6 +664,18 @@ async function pullFromCloud(notify = true) {
       throw new Error(data.error || 'Load fail dari Apps Script');
     }
 
+    const prevOrdersSnapshot = structuredClone(state.orders);
+    const prevMenusSig = JSON.stringify(state.menus);
+    const prevPromosSig = JSON.stringify(state.promos);
+    const prevCustomersSig = JSON.stringify(state.customers);
+    const prevStaffSig = JSON.stringify(state.settings.staffAccounts || []);
+    const prevConfigSig = JSON.stringify({
+      storeName: state.settings.storeName,
+      staffWhatsapp: state.settings.staffWhatsapp,
+      adminUser: state.settings.adminUser,
+      adminPass: state.settings.adminPass
+    });
+
     if (Array.isArray(data.menus) && data.menus.length) {
       state.menus = data.menus;
     }
@@ -672,61 +685,101 @@ async function pullFromCloud(notify = true) {
 
     // Auto-import & normalize all images and videos directly from Google Drive folders
     const driveSynced = mergeDriveFolderMediaIntoState(data.driveImages || [], data.driveVideos || []);
-    saveJson(STORAGE_KEYS.MENUS, state.menus);
-    saveJson(STORAGE_KEYS.PROMOS, state.promos);
+    const menusChanged = JSON.stringify(state.menus) !== prevMenusSig;
+    const promosChanged = JSON.stringify(state.promos) !== prevPromosSig;
+    if (menusChanged) saveJson(STORAGE_KEYS.MENUS, state.menus);
+    if (promosChanged) saveJson(STORAGE_KEYS.PROMOS, state.promos);
 
     if (Array.isArray(data.orders)) {
-      // Preserve unsynced local orders and merge cloud orders
-      const unsyncedLocal = state.orders.filter(o => !o.syncedToCloud);
-      const cloudMap = new Map(data.orders.map(o => [o.id, { ...o, syncedToCloud: true }]));
-      for (const localOrd of unsyncedLocal) {
-        if (!cloudMap.has(localOrd.id)) cloudMap.set(localOrd.id, localOrd);
+      const localMap = new Map(state.orders.map(o => [o.id, o]));
+      const mergedMap = new Map();
+      for (const cOrd of data.orders) {
+        const lOrd = localMap.get(cOrd.id);
+        const cObj = { ...cOrd, syncedToCloud: true };
+        if (lOrd && !lOrd.syncedToCloud) {
+          const lTime = new Date(lOrd.localUpdatedAt || lOrd.createdAt || 0).getTime();
+          const cTime = new Date(cOrd.syncedAt || cOrd.createdAt || 0).getTime();
+          mergedMap.set(cOrd.id, lTime >= cTime ? { ...cObj, ...lOrd, syncedToCloud: false } : cObj);
+        } else {
+          mergedMap.set(cOrd.id, cObj);
+        }
       }
-      state.orders = Array.from(cloudMap.values()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      saveJson(STORAGE_KEYS.ORDERS, state.orders);
-      if (state.session) renderBoOrders();
+      for (const [id, lOrd] of localMap.entries()) {
+        if (!mergedMap.has(id) && !lOrd.syncedToCloud) {
+          mergedMap.set(id, lOrd);
+        }
+      }
+      state.orders = Array.from(mergedMap.values()).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     }
+
+    let customersChanged = false;
     if (Array.isArray(data.customers) && data.customers.length) {
-      state.customers = data.customers;
-      saveJson(STORAGE_KEYS.CUSTOMERS, state.customers);
-      if (isAdminLoggedIn()) renderAdminUsersTable();
+      customersChanged = JSON.stringify(data.customers) !== prevCustomersSig;
+      if (customersChanged) {
+        state.customers = data.customers;
+        saveJson(STORAGE_KEYS.CUSTOMERS, state.customers);
+      }
     }
+
+    let staffChanged = false;
     if (Array.isArray(data.staffAccounts) && data.staffAccounts.length) {
-      state.settings.staffAccounts = data.staffAccounts;
-      saveJson(STORAGE_KEYS.SETTINGS, state.settings);
-      if (isAdminLoggedIn()) renderAdminUsersTable();
+      staffChanged = JSON.stringify(data.staffAccounts) !== prevStaffSig;
+      if (staffChanged) {
+        state.settings.staffAccounts = data.staffAccounts;
+        saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+      }
     }
+
+    let configChanged = false;
     if (data.storeConfig && typeof data.storeConfig === 'object') {
-      state.settings = {
+      const nextSettings = {
         ...state.settings,
         storeName: data.storeConfig.storeName || state.settings.storeName,
         staffWhatsapp: data.storeConfig.whatsapp || state.settings.staffWhatsapp,
         adminUser: data.storeConfig.adminUser || state.settings.adminUser,
         adminPass: data.storeConfig.adminPass || state.settings.adminPass
       };
-      saveJson(STORAGE_KEYS.SETTINGS, state.settings);
-      applySettingsToUi();
+      const nextConfigSig = JSON.stringify({
+        storeName: nextSettings.storeName,
+        staffWhatsapp: nextSettings.staffWhatsapp,
+        adminUser: nextSettings.adminUser,
+        adminPass: nextSettings.adminPass
+      });
+      configChanged = nextConfigSig !== prevConfigSig;
+      if (configChanged) {
+        state.settings = nextSettings;
+        saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+        applySettingsToUi();
+      }
     }
     if (data.ownerGmail && !state.cloud.ownerGmail) {
       state.cloud.ownerGmail = String(data.ownerGmail).trim();
     }
     if (data.mediaAudit && typeof data.mediaAudit === 'object') {
-      state.mediaAudit = {
+      const nextAudit = {
         lastImageSetter: data.mediaAudit.lastImageSetter || state.mediaAudit?.lastImageSetter || null,
         lastVideoSetter: data.mediaAudit.lastVideoSetter || state.mediaAudit?.lastVideoSetter || null,
         history: Array.isArray(data.mediaAudit.history) ? data.mediaAudit.history : (state.mediaAudit?.history || [])
       };
-      saveJson(STORAGE_KEYS.MEDIA_AUDIT, state.mediaAudit);
-      if (typeof renderMediaAuditPanel === 'function') renderMediaAuditPanel();
+      if (JSON.stringify(nextAudit) !== JSON.stringify(state.mediaAudit)) {
+        state.mediaAudit = nextAudit;
+        saveJson(STORAGE_KEYS.MEDIA_AUDIT, state.mediaAudit);
+        if (typeof renderMediaAuditPanel === 'function') renderMediaAuditPanel();
+      }
     }
 
-    renderMenus();
-    renderPromos();
-    if (isAdminLoggedIn()) {
-      renderBoMenus();
-      renderBoPromos();
+    const ordersChanged = notifyAndRefreshOnDataDiff(prevOrdersSnapshot, state.orders, {
+      menusChanged,
+      promosChanged,
+      customersChanged,
+      staffChanged,
+      configChanged,
+      silentToast: notify === true
+    });
+
+    if (ordersChanged) {
+      saveJson(STORAGE_KEYS.ORDERS, state.orders);
     }
-    populatePosMenuSelect();
 
     // Cache all Google Drive images and videos into IndexedDB for instant offline playback
     preCacheAllDriveMedia();
@@ -762,11 +815,116 @@ async function runFullAutoSyncCycle() {
   await pullFromCloud(false);
 }
 
+
+function buildOrderDataSignature(list = []) {
+  return (list || [])
+    .map(o => `${o.id}|${o.status}|${o.paymentStatus || 'Belum Dibayar'}|${o.total}|${o.cancelReason || ''}|${(o.items || []).length}`)
+    .join(';;');
+}
+
+function notifyAndRefreshOnDataDiff(prevOrders = [], nextOrders = [], flags = {}) {
+  const prevSig = buildOrderDataSignature(prevOrders);
+  const nextSig = buildOrderDataSignature(nextOrders);
+  const ordersChanged = prevSig !== nextSig;
+
+  const {
+    menusChanged = false,
+    promosChanged = false,
+    customersChanged = false,
+    staffChanged = false,
+    configChanged = false,
+    silentToast = false
+  } = flags;
+
+  const anyDataChanged = ordersChanged || menusChanged || promosChanged || customersChanged || staffChanged || configChanged;
+
+  // Keep Admin/Staff inside active dashboard without exiting or resetting tabs/filters
+  if (state.session) {
+    const ws = document.getElementById('backoffice-workspace');
+    if (ws && ws.classList.contains('hidden')) {
+      ws.classList.remove('hidden');
+    }
+  }
+
+  const liveLabel = document.getElementById('bo-live-sync-label');
+  if (liveLabel) {
+    liveLabel.textContent = anyDataChanged
+      ? `Data Diperbarui • ${formatSyncClockDot(new Date().toISOString())}`
+      : 'Auto-Refresh: Siaga Perubahan';
+  }
+
+  // Only re-render UI components when actual data changes or new records are detected
+  if (!anyDataChanged) {
+    return false;
+  }
+
+  if (ordersChanged) {
+    if (state.session) {
+      renderBoOrders();
+    }
+    if (!document.getElementById('customer-history-modal')?.classList.contains('hidden')) {
+      renderCustomerHistory();
+    }
+
+    if (!silentToast && state.session) {
+      const prevMap = new Map(prevOrders.map(o => [o.id, o]));
+      const newlyAdded = nextOrders.filter(o => !prevMap.has(o.id));
+      const changedOrders = nextOrders.filter(o => {
+        const old = prevMap.get(o.id);
+        if (!old) return false;
+        return old.status !== o.status || (old.paymentStatus || 'Belum Dibayar') !== (o.paymentStatus || 'Belum Dibayar');
+      });
+
+      if (newlyAdded.length > 0) {
+        const latest = newlyAdded[0];
+        showToast(`Order baru masuk (${latest.id}) dari ${latest.customerName || 'Pelanggan'}!`, 'success');
+      } else if (changedOrders.length > 0) {
+        const changed = changedOrders[0];
+        const old = prevMap.get(changed.id);
+        if (changed.status === 'Dibatalkan' && old.status !== 'Dibatalkan') {
+          showToast(`Pesanan ${changed.id} dibatalkan.`, 'warning');
+        } else if ((changed.paymentStatus || 'Belum Dibayar') !== (old.paymentStatus || 'Belum Dibayar')) {
+          showToast(`Pembayaran ${changed.id}: ${changed.paymentStatus || 'Belum Dibayar'}`, 'info');
+        } else {
+          showToast(`Status pesanan ${changed.id}: ${changed.status}`, 'info');
+        }
+      }
+    }
+  }
+
+  if (menusChanged) {
+    renderMenus();
+    if (state.session) {
+      if (typeof renderBoMenus === 'function') renderBoMenus();
+      populatePosMenuSelect();
+    }
+  }
+
+  if (promosChanged) {
+    renderPromos();
+    if (isAdminLoggedIn() && typeof renderBoPromos === 'function') {
+      renderBoPromos();
+    }
+  }
+
+  if ((customersChanged || staffChanged) && isAdminLoggedIn() && typeof renderAdminUsersTable === 'function') {
+    renderAdminUsersTable();
+  }
+
+  return ordersChanged;
+}
+
 function startAutoSyncEngine() {
   if (autoSyncTimer) clearInterval(autoSyncTimer);
   autoSyncTimer = setInterval(() => {
-    runFullAutoSyncCycle();
-  }, 20000); // Auto-sync every 20 seconds
+    const intervalMs = state.session ? 5000 : 20000;
+    const now = Date.now();
+    const lastRun = Number(window.__haimigoszLastAutoSync || 0);
+    if (now - lastRun >= intervalMs) {
+      window.__haimigoszLastAutoSync = now;
+      runFullAutoSyncCycle();
+    }
+  }, 2500);
 
   window.addEventListener('online', () => {
     updateCloudIndicators();

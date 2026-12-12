@@ -5,6 +5,7 @@ function initApp() {
   state.promos = loadJson(STORAGE_KEYS.PROMOS, DEFAULT_PROMOS);
   state.customers = loadJson(STORAGE_KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
   state.customerSession = loadJson(STORAGE_KEYS.CUSTOMER_SESSION, null);
+  state.session = loadJson(STORAGE_KEYS.INTERNAL_SESSION, null);
   state.mediaAudit = loadJson(STORAGE_KEYS.MEDIA_AUDIT, {
     lastImageSetter: null,
     lastVideoSetter: null,
@@ -39,12 +40,46 @@ function initApp() {
   renderPromos();
   updateCartBadge();
   toggleCustAddressField();
+  if (state.session) {
+    enterBackoffice();
+  }
+
   startAutoSyncEngine();
 
   if (state.cloud.connected && state.cloud.webhookUrl) {
     runFullAutoSyncCycle();
   }
 }
+
+window.addEventListener('storage', (ev) => {
+  if (!ev || !ev.key) return;
+  if (ev.key === STORAGE_KEYS.ORDERS) {
+    const prevOrders = state.orders;
+    state.orders = loadJson(STORAGE_KEYS.ORDERS, []);
+    if (typeof notifyAndRefreshOnDataDiff === 'function') {
+      notifyAndRefreshOnDataDiff(prevOrders, state.orders, {
+        menusChanged: false,
+        promosChanged: false,
+        customersChanged: false,
+        staffChanged: false,
+        configChanged: false
+      });
+    } else if (state.session) {
+      renderBoOrders();
+    }
+  } else if (ev.key === STORAGE_KEYS.MENUS || ev.key === STORAGE_KEYS.PROMOS || ev.key === STORAGE_KEYS.CUSTOMERS) {
+    state.menus = loadJson(STORAGE_KEYS.MENUS, state.menus);
+    state.promos = loadJson(STORAGE_KEYS.PROMOS, state.promos);
+    state.customers = loadJson(STORAGE_KEYS.CUSTOMERS, state.customers);
+    renderMenus();
+    renderPromos();
+    if (state.session) {
+      if (typeof renderBoMenus === 'function') renderBoMenus();
+      if (isAdminLoggedIn() && typeof renderBoPromos === 'function') renderBoPromos();
+      if (isAdminLoggedIn() && typeof renderAdminUsersTable === 'function') renderAdminUsersTable();
+    }
+  }
+});
 
 window.addEventListener('DOMContentLoaded', () => {
   initApp();

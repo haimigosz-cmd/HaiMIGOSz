@@ -428,6 +428,7 @@ async function processCheckout(e) {
     items: structuredClone(state.cart),
     total: state.cart.reduce((sum, i) => sum + i.price * i.qty, 0),
     status: 'Menunggu Konfirmasi',
+    localUpdatedAt: nowIso,
     syncedToCloud: false
   };
 
@@ -470,6 +471,8 @@ async function cancelOrderByCustomer(orderId) {
 
   order.status = 'Dibatalkan';
   order.cancelReason = 'Dibatalkan pelanggan (belum dibayar)';
+  order.localUpdatedAt = new Date().toISOString();
+  order.syncedToCloud = false;
   saveJson(STORAGE_KEYS.ORDERS, state.orders);
   if (state.cloud.connected && state.cloud.webhookUrl) {
     order.syncedToCloud = await sendOrderToCloud(order);
@@ -538,28 +541,42 @@ function renderCustomerHistory() {
     const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
     const ss = String(remSec % 60).padStart(2, '0');
 
+    const payLabel = o.paymentStatus || 'Belum Dibayar';
+    const orderStatusLabel = o.status || 'Menunggu Konfirmasi';
+    const pesanStatusLabel = o.status === 'Dibatalkan'
+      ? 'Dibatalkan'
+      : (o.status === 'Selesai' ? 'Selesai' : 'Aktif');
     return `
       <div class="p-4 rounded-xl border border-stone-200 bg-stone-50 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="font-bold text-sm text-stone-900">${escapeHtml(o.id)}</span>
             <span class="text-xs text-stone-500 ml-2">${new Date(o.createdAt).toLocaleString('id-ID')}</span>
-            <span class="ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(o.paymentStatus || 'Belum Dibayar')}</span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-100 text-brand-700">${escapeHtml(o.status)}</span>
-            <button type="button" onclick="openReceiptModal('${escapeHtml(o.id)}')" class="text-xs px-2.5 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 font-medium">Struk</button>
-            <button type="button" onclick="openWhatsAppDirect(state.settings.staffWhatsapp, 'Info Pesanan ' + '${escapeHtml(o.id)}' + ' atas nama ' + '${escapeHtml(o.customerName)}')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium">WA Kasir</button>
-            ${canCancel ? `<button type="button" onclick="cancelOrderByCustomer('${escapeHtml(o.id)}')" class="text-xs px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-medium">Batalkan (Belum Bayar)</button>` : ''}
+            ${canCancel ? `<button type="button" onclick="cancelOrderByCustomer('${escapeHtml(o.id)}')" class="text-xs px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">Batalkan Pesanan</button>` : `<span class="text-[11px] text-stone-400 font-medium">${isPaid ? 'Sudah Dibayar (Terkunci)' : 'Tidak Dapat Dibatalkan'}</span>`}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
+            <span class="text-[10px] uppercase tracking-wide text-stone-400 block font-semibold">Status Pesanan</span>
+            <span class="font-bold text-stone-900">${escapeHtml(pesanStatusLabel)}</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
+            <span class="text-[10px] uppercase tracking-wide text-stone-400 block font-semibold">Status Pembayaran</span>
+            <span class="font-bold ${isPaid ? 'text-emerald-700' : 'text-amber-700'}">${escapeHtml(payLabel)}</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
+            <span class="text-[10px] uppercase tracking-wide text-stone-400 block font-semibold">Status Order</span>
+            <span class="font-bold text-brand-700">${escapeHtml(orderStatusLabel)}</span>
           </div>
         </div>
         <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-0.5">
-          <div><strong>Aturan Pesanan:</strong> Setelah checkout, pesanan <strong>tidak dapat diubah</strong>. Pembatalan hanya dapat dilakukan jika <strong>belum dibayar</strong>.</div>
-          ${(!isPaid && !isTerminal) ? `<div><strong>Batas Waktu Bayar:</strong> Maksimal 2 menit dari checkout (sisa waktu: <span class="font-mono font-bold">${mm}:${ss}</span>). Jika melewati batas waktu dan belum dibayar, order otomatis cancel.</div>` : ''}
+          <div>Pembatalan hanya dapat dilakukan selama status pembayaran <strong>Belum Dibayar</strong>.</div>
+          ${(!isPaid && !isTerminal) ? `<div>Batas waktu pembayaran: maksimal 2 menit dari checkout (sisa: <span class="font-mono font-bold">${mm}:${ss}</span>).</div>` : ''}
           ${o.cancelReason ? `<div class="text-rose-700 font-semibold">Catatan: ${escapeHtml(o.cancelReason)}</div>` : ''}
         </div>
         <p class="text-xs text-stone-700"><strong>${escapeHtml(o.customerName)}</strong> (${escapeHtml(o.customerPhone)}) • ${escapeHtml(o.orderType)} ${o.address ? '— ' + escapeHtml(o.address) : ''} • ${escapeHtml(o.paymentMethod || 'Tunai')}</p>
-        ${renderOrderStepProgress(o.status)}
         <ul class="text-xs text-stone-600 list-disc list-inside">
           ${(o.items || []).map(i => `<li>${escapeHtml(i.name)} x${i.qty} (${formatRupiah(i.price * i.qty)})</li>`).join('')}
         </ul>

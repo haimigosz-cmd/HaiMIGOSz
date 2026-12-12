@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>HaiMIGOSz — Pemesanan & Manajemen Kuliner Terintegrasi (Modular v5)</title>
+<title>HaiMIGOSz — Pemesanan & Manajemen Kuliner Terintegrasi (v12)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
@@ -376,7 +376,13 @@
         </div>
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
-            <h3 class="font-bold text-base text-stone-900">Daftar Pesanan Masuk</h3>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h3 class="font-bold text-base text-stone-900">Daftar Pesanan Masuk</h3>
+              <span id="bo-live-sync-pill" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="bo-live-sync-label">Auto-Refresh: Siaga Perubahan</span>
+              </span>
+            </div>
             <div class="flex items-center gap-2">
               <select id="bo-order-status-filter" onchange="renderBoOrders()" class="px-3 py-1.5 rounded-xl border border-stone-300 text-xs bg-white">
                 <option value="ALL">Semua Status</option>

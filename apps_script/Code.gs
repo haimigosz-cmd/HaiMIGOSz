@@ -184,6 +184,7 @@ function pullAllData(spreadsheetId, imageFolderId, videoFolderId) {
       items,
       total: Number(o.total || 0),
       cashier: String(o.cashier || '').trim(),
+      syncedAt: String(o.synced_at || o.date || new Date().toISOString()),
       syncedToCloud: true
     };
   }).filter(o => o.id);
