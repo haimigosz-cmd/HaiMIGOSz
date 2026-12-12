@@ -1,8 +1,8 @@
-# HaiMIGOSz Modular Architecture (v12)
+# HaiMIGOSz Modular Architecture (v13)
 
 Paket aplikasi web pemesanan & manajemen kuliner **HaiMIGOSz** dengan sinkronisasi Google Spreadsheet & Google Drive serta dukungan mode online dan offline.
 
-## Pembaruan Utama v12
-- **Auto-Refresh Berbasis Perubahan & Penambahan Data Baru:** Aplikasi membandingkan *signature* seluruh data (`orders`, `menus`, `promos`, `customers`, `staffAccounts`, dan konfigurasi) sebelum memperbarui tampilan. Jika tidak ada data baru atau perubahan, dashboard tidak di-render ulang sehingga posisi scroll, filter, dan input tetap stabil.
-- **Tetap di Dalam Dashboard Admin / Staff:** Sesi internal Admin & Staff dipertahankan secara persisten selama belum menekan tombol keluar (*logout*), termasuk saat terjadi sinkronisasi latar belakang atau pembaruan antar-tab browser.
-- **Riwayat Pesanan Customer Ringkas:** Hanya menampilkan **Status Pesanan**, **Status Pembayaran**, dan **Status Order**, dengan pembatalan yang hanya tersedia sebelum pembayaran lunas (tanpa cetak struk dan WA kasir di sisi customer).
+## Pembaruan Utama v13
+- **Konfirmasi Dikerjakan / Ditolak oleh Admin & Staff:** Saat ada order baru, revisi, atau pembatalan masuk, Admin/Staff dapat mengonfirmasi apakah order **Dikerjakan** atau **Ditolak**.
+- **Cetak Struk & Kirim WA Pemesan Tanpa Keluar Pop-Up:** Jika dikonfirmasi **Dikerjakan**, struk dicetak dan diteruskan ke WhatsApp pemesan sambil mempertahankan pop-up cetak struk tetap terbuka. Fitur cetak struk khusus untuk Admin & Staff.
+- **Tampilan Customer Khusus Status Order:** Pelanggan hanya melihat **Status Order** (dan pembatalan sebelum pembayaran lunas), tanpa fitur cetak struk maupun WA kasir.

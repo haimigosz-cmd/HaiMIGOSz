@@ -541,11 +541,12 @@ function renderCustomerHistory() {
     const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
     const ss = String(remSec % 60).padStart(2, '0');
 
-    const payLabel = o.paymentStatus || 'Belum Dibayar';
     const orderStatusLabel = o.status || 'Menunggu Konfirmasi';
-    const pesanStatusLabel = o.status === 'Dibatalkan'
-      ? 'Dibatalkan'
-      : (o.status === 'Selesai' ? 'Selesai' : 'Aktif');
+    const statusBadgeClass = o.status === 'Dibatalkan'
+      ? 'bg-rose-100 text-rose-800 border-rose-200'
+      : (o.status === 'Selesai'
+        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+        : 'bg-brand-50 text-brand-800 border-brand-200');
     return `
       <div class="p-4 rounded-xl border border-stone-200 bg-stone-50 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -554,29 +555,13 @@ function renderCustomerHistory() {
             <span class="text-xs text-stone-500 ml-2">${new Date(o.createdAt).toLocaleString('id-ID')}</span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            ${canCancel ? `<button type="button" onclick="cancelOrderByCustomer('${escapeHtml(o.id)}')" class="text-xs px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">Batalkan Pesanan</button>` : `<span class="text-[11px] text-stone-400 font-medium">${isPaid ? 'Sudah Dibayar (Terkunci)' : 'Tidak Dapat Dibatalkan'}</span>`}
+            <span class="text-xs font-bold px-3 py-1 rounded-full border ${statusBadgeClass}">Status Order: ${escapeHtml(orderStatusLabel)}</span>
+            ${canCancel ? `<button type="button" onclick="cancelOrderByCustomer('${escapeHtml(o.id)}')" class="text-xs px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">Batalkan Pesanan</button>` : ''}
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
-            <span class="text-[10px] uppercase tracking-wide text-stone-400 block font-semibold">Status Pesanan</span>
-            <span class="font-bold text-stone-900">${escapeHtml(pesanStatusLabel)}</span>
-          </div>
-          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
-            <span class="text-[10px] uppercase tracking-wide text-stone-400 block font-semibold">Status Pembayaran</span>
-            <span class="font-bold ${isPaid ? 'text-emerald-700' : 'text-amber-700'}">${escapeHtml(payLabel)}</span>
-          </div>
-          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
-            <span class="text-[10px] uppercase tracking-wide text-stone-400 block font-semibold">Status Order</span>
-            <span class="font-bold text-brand-700">${escapeHtml(orderStatusLabel)}</span>
-          </div>
-        </div>
-        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-0.5">
-          <div>Pembatalan hanya dapat dilakukan selama status pembayaran <strong>Belum Dibayar</strong>.</div>
-          ${(!isPaid && !isTerminal) ? `<div>Batas waktu pembayaran: maksimal 2 menit dari checkout (sisa: <span class="font-mono font-bold">${mm}:${ss}</span>).</div>` : ''}
-          ${o.cancelReason ? `<div class="text-rose-700 font-semibold">Catatan: ${escapeHtml(o.cancelReason)}</div>` : ''}
-        </div>
-        <p class="text-xs text-stone-700"><strong>${escapeHtml(o.customerName)}</strong> (${escapeHtml(o.customerPhone)}) • ${escapeHtml(o.orderType)} ${o.address ? '— ' + escapeHtml(o.address) : ''} • ${escapeHtml(o.paymentMethod || 'Tunai')}</p>
+        ${renderOrderStepProgress(orderStatusLabel)}
+        ${(!isPaid && !isTerminal) ? `<div class="text-[11px] text-amber-800">Batas waktu pembayaran: maksimal 2 menit dari checkout (sisa: <span class="font-mono font-bold">${mm}:${ss}</span>).</div>` : ''}
+        ${o.cancelReason ? `<div class="text-rose-700 font-semibold text-xs">Catatan: ${escapeHtml(o.cancelReason)}</div>` : ''}
         <ul class="text-xs text-stone-600 list-disc list-inside">
           ${(o.items || []).map(i => `<li>${escapeHtml(i.name)} x${i.qty} (${formatRupiah(i.price * i.qty)})</li>`).join('')}
         </ul>
@@ -589,10 +574,23 @@ function renderCustomerHistory() {
   }).join('');
 }
 
+let activeReceiptOrderId = null;
+
 function openReceiptModal(orderId) {
+  if (!state.session || (!isAdminLoggedIn() && !isStaffLoggedIn())) {
+    showToast('Cetak struk hanya tersedia untuk Admin dan Staf Kasir.', 'warning');
+    return;
+  }
   const order = state.orders.find(o => o.id === orderId);
   const area = document.getElementById('receipt-print-area');
   if (!order || !area) return;
+
+  activeReceiptOrderId = order.id;
+  const waStatus = document.getElementById('receipt-wa-status');
+  if (waStatus) {
+    waStatus.classList.add('hidden');
+    waStatus.textContent = '';
+  }
 
   const itemsHtml = (order.items || []).map(i => `
     <div class="flex justify-between gap-2">
@@ -630,6 +628,45 @@ function openReceiptModal(orderId) {
   document.getElementById('receipt-modal').classList.remove('hidden');
 }
 
+function printReceiptAndKeepOpen() {
+  if (!state.session || (!isAdminLoggedIn() && !isStaffLoggedIn())) return;
+  const modal = document.getElementById('receipt-modal');
+  if (modal && modal.classList.contains('hidden') && activeReceiptOrderId) {
+    modal.classList.remove('hidden');
+  }
+  window.print();
+  // Ensure pop-up cetak struk stays open after print dialog
+  if (modal && activeReceiptOrderId) {
+    modal.classList.remove('hidden');
+  }
+}
+
+async function sendReceiptToCustomerWhatsApp() {
+  if (!state.session || (!isAdminLoggedIn() && !isStaffLoggedIn())) return;
+  const order = state.orders.find(o => o.id === activeReceiptOrderId);
+  if (!order) return;
+  const cleanPhone = formatWaNumber(order.customerPhone);
+  if (!cleanPhone) {
+    showToast('Nomor WhatsApp pemesan tidak tersedia.', 'warning');
+    return;
+  }
+  const msg = `STRUK PESANAN DIKERJAKAN
+${buildOrderSummaryText(order)}`;
+  await dispatchWhatsAppNotification(order.customerPhone, msg, 'receipt_sent_customer');
+  window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+
+  // Keep pop-up cetak struk open and record status
+  const modal = document.getElementById('receipt-modal');
+  if (modal) modal.classList.remove('hidden');
+  const waStatus = document.getElementById('receipt-wa-status');
+  if (waStatus) {
+    waStatus.textContent = `Struk dikirim ke WA pemesan (${order.customerPhone}). Pop-up cetak struk tetap terbuka.`;
+    waStatus.classList.remove('hidden');
+  }
+  showToast(`Struk ${order.id} dikirim ke WA pemesan (${order.customerPhone})`, 'success');
+}
+
 function closeReceiptModal() {
+  activeReceiptOrderId = null;
   document.getElementById('receipt-modal').classList.add('hidden');
 }

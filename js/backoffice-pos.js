@@ -201,6 +201,85 @@ async function markOrderPaid(orderId, isPaid = true) {
   showToast(`Status pembayaran ${orderId}: ${order.paymentStatus}`, 'success');
 }
 
+
+async function confirmWorkOnOrder(orderId, autoPrintAndWa = true) {
+  if (!isAdminLoggedIn() && !isStaffLoggedIn()) return;
+  const order = state.orders.find(o => o.id === orderId);
+  if (!order) return;
+
+  order.status = 'Diproses';
+  order.decisionState = 'Dikerjakan';
+  order.decidedBy = state.session?.name || state.session?.username || 'staff';
+  order.decidedAt = new Date().toISOString();
+  order.localUpdatedAt = new Date().toISOString();
+  order.syncedToCloud = false;
+
+  saveJson(STORAGE_KEYS.ORDERS, state.orders);
+  if (state.cloud.connected && state.cloud.webhookUrl) {
+    order.syncedToCloud = await sendOrderToCloud(order);
+    saveJson(STORAGE_KEYS.ORDERS, state.orders);
+  }
+
+  renderBoOrders();
+  renderCustomerHistory();
+  showToast(`Pesanan ${order.id} dikonfirmasi untuk DIKERJAKAN.`, 'success');
+
+  if (autoPrintAndWa) {
+    openReceiptModal(order.id);
+    const receiptMsg = `PESANAN DIKERJAKAN & STRUK
+${buildOrderSummaryText(order)}`;
+    await dispatchWhatsAppNotification(order.customerPhone, receiptMsg, 'order_accepted_receipt');
+    const cleanPhone = formatWaNumber(order.customerPhone);
+    if (cleanPhone && state.settings.waAutoSend) {
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(receiptMsg)}`, '_blank', 'noopener,noreferrer');
+    }
+    const waStatus = document.getElementById('receipt-wa-status');
+    if (waStatus && cleanPhone) {
+      waStatus.textContent = `Order dikonfirmasi Dikerjakan & struk diteruskan ke WA pemesan (${order.customerPhone}). Pop-up tetap terbuka.`;
+      waStatus.classList.remove('hidden');
+    }
+    setTimeout(() => {
+      if (document.getElementById('receipt-modal') && !document.getElementById('receipt-modal').classList.contains('hidden')) {
+        window.print();
+        document.getElementById('receipt-modal').classList.remove('hidden');
+      }
+    }, 250);
+  }
+}
+
+async function confirmRejectOrder(orderId) {
+  if (!isAdminLoggedIn() && !isStaffLoggedIn()) return;
+  const order = state.orders.find(o => o.id === orderId);
+  if (!order) return;
+
+  const reason = window.prompt(`Alasan menolak pesanan ${order.id} (opsional):`, 'Ditolak oleh Admin/Kasir');
+  if (reason === null) return;
+
+  order.status = 'Dibatalkan';
+  order.decisionState = 'Ditolak';
+  order.cancelReason = reason.trim() || 'Ditolak oleh Admin/Kasir';
+  order.decidedBy = state.session?.name || state.session?.username || 'staff';
+  order.decidedAt = new Date().toISOString();
+  order.localUpdatedAt = new Date().toISOString();
+  order.syncedToCloud = false;
+
+  saveJson(STORAGE_KEYS.ORDERS, state.orders);
+  if (state.cloud.connected && state.cloud.webhookUrl) {
+    order.syncedToCloud = await sendOrderToCloud(order);
+    saveJson(STORAGE_KEYS.ORDERS, state.orders);
+  }
+
+  const rejectMsg = `PESANAN DITOLAK / DIBATALKAN
+${buildOrderSummaryText(order)}
+Alasan: ${order.cancelReason}`;
+  await dispatchWhatsAppNotification(order.customerPhone, rejectMsg, 'order_rejected_customer');
+  await dispatchWhatsAppNotification(state.settings.staffWhatsapp, rejectMsg, 'order_rejected_staff');
+
+  renderBoOrders();
+  renderCustomerHistory();
+  showToast(`Pesanan ${order.id} ditolak & dibatalkan.`, 'warning');
+}
+
 function renderBoOrders() {
   const statusFilter = document.getElementById('bo-order-status-filter')?.value || 'ALL';
   const tbody = document.getElementById('bo-orders-tbody');
@@ -226,15 +305,20 @@ function renderBoOrders() {
   }
 
   const statuses = ['Menunggu Konfirmasi', 'Diproses', 'Siap Diambil / Diantar', 'Selesai', 'Dibatalkan'];
-  tbody.innerHTML = list.map(o => `
+  tbody.innerHTML = list.map(o => {
+    const needsDecision = o.status === 'Menunggu Konfirmasi' || (o.status === 'Dibatalkan' && !o.decisionState);
+    const isCancelled = o.status === 'Dibatalkan';
+    return `
     <tr class="hover:bg-stone-50">
       <td class="py-3 px-4">
         <div class="font-semibold text-stone-900">${escapeHtml(o.id)}</div>
         <div class="text-xs text-stone-400">${new Date(o.createdAt).toLocaleTimeString('id-ID')}</div>
+        ${needsDecision ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Perlu Konfirmasi</span>` : ''}
       </td>
       <td class="py-3 px-4">
         <div class="font-medium text-stone-800">${escapeHtml(o.customerName)}</div>
         <div class="text-xs text-stone-500">${escapeHtml(o.orderType)} • ${escapeHtml(o.customerPhone)}</div>
+        ${o.cancelReason ? `<div class="text-[11px] text-rose-600 mt-0.5">${escapeHtml(o.cancelReason)}</div>` : ''}
       </td>
       <td class="py-3 px-4 text-xs text-stone-600">
         ${(o.items || []).map(i => `${escapeHtml(i.name)} x${i.qty}`).join(', ')}
@@ -257,15 +341,17 @@ function renderBoOrders() {
           </div>
         </div>
       </td>
-      <td class="py-3 px-4 text-right space-y-1">
-        <div class="flex justify-end gap-1">
+      <td class="py-3 px-4 text-right space-y-1.5">
+        <div class="flex justify-end flex-wrap gap-1">
+          ${!isCancelled ? `<button type="button" onclick="confirmWorkOnOrder('${escapeHtml(o.id)}', true)" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Kerjakan</button>` : ''}
+          ${!isCancelled ? `<button type="button" onclick="confirmRejectOrder('${escapeHtml(o.id)}')" class="text-xs px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">Tolak</button>` : ''}
           <button type="button" onclick="openReceiptModal('${escapeHtml(o.id)}')" class="text-xs px-2.5 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 font-medium">Struk</button>
-          <button type="button" onclick="openWhatsAppDirect('${escapeHtml(o.customerPhone)}', 'Update Pesanan ' + '${escapeHtml(o.id)}' + ': Status ' + '${escapeHtml(o.status)}' + ' (' + '${escapeHtml(o.paymentStatus || 'Belum Dibayar')}' + ')')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium">WA</button>
         </div>
         <div class="text-[10px] text-stone-400">Item terkunci</div>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 }
 
 async function saveMenuItem(e) {
