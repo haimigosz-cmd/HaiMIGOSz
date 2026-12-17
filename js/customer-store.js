@@ -88,24 +88,31 @@ function openCustomerAuthModal(mode = 'login') {
   switchCustomerAuthTab(mode);
   document.getElementById('cust-auth-error')?.classList.add('hidden');
   document.getElementById('cust-reg-error')?.classList.add('hidden');
-  document.getElementById('customer-auth-modal').classList.remove('hidden');
+  document.getElementById('customer-auth-modal')?.classList.remove('hidden');
 }
 
 function closeCustomerAuthModal() {
-  document.getElementById('customer-auth-modal').classList.add('hidden');
+  document.getElementById('customer-auth-modal')?.classList.add('hidden');
 }
 
 function switchCustomerAuthTab(mode) {
   const isLogin = mode === 'login';
-  document.getElementById('cust-auth-title').textContent = isLogin ? 'Masuk Akun Pelanggan' : 'Daftar Akun Pelanggan Baru';
-  document.getElementById('cust-login-form').classList.toggle('hidden', !isLogin);
-  document.getElementById('cust-register-form').classList.toggle('hidden', isLogin);
-  document.getElementById('tab-cust-login').className = isLogin
-    ? 'py-2 rounded-lg bg-white text-stone-900 shadow-sm'
-    : 'py-2 rounded-lg text-stone-600 hover:text-stone-900';
-  document.getElementById('tab-cust-register').className = !isLogin
-    ? 'py-2 rounded-lg bg-white text-stone-900 shadow-sm'
-    : 'py-2 rounded-lg text-stone-600 hover:text-stone-900';
+  const titleEl = document.getElementById('cust-auth-title');
+  if (titleEl) titleEl.textContent = isLogin ? 'Masuk Akun Pelanggan' : 'Daftar Akun Pelanggan Baru';
+  document.getElementById('cust-login-form')?.classList.toggle('hidden', !isLogin);
+  document.getElementById('cust-register-form')?.classList.toggle('hidden', isLogin);
+  const tabLogin = document.getElementById('tab-cust-login');
+  const tabReg = document.getElementById('tab-cust-register');
+  if (tabLogin) {
+    tabLogin.className = isLogin
+      ? 'py-2 rounded-lg bg-white text-stone-900 shadow-sm'
+      : 'py-2 rounded-lg text-stone-600 hover:text-stone-900';
+  }
+  if (tabReg) {
+    tabReg.className = !isLogin
+      ? 'py-2 rounded-lg bg-white text-stone-900 shadow-sm'
+      : 'py-2 rounded-lg text-stone-600 hover:text-stone-900';
+  }
 }
 
 async function handleCustomerRegister(e) {
@@ -279,11 +286,11 @@ function openCartDrawer() {
   renderCheckoutPaymentInfo();
   renderCartItems();
   updateCheckoutGateUi();
-  document.getElementById('cart-drawer').classList.remove('hidden');
+  document.getElementById('cart-drawer')?.classList.remove('hidden');
 }
 
 function closeCartDrawer() {
-  document.getElementById('cart-drawer').classList.add('hidden');
+  document.getElementById('cart-drawer')?.classList.add('hidden');
 }
 
 function toggleCustAddressField() {
@@ -356,11 +363,11 @@ async function processCheckout(e) {
     lockedAfterCheckout: true,
     customerName: document.getElementById('cust-name').value.trim() || state.customerSession.name,
     customerPhone: state.customerSession.phone,
-    orderType: document.getElementById('cust-type').value,
-    address: document.getElementById('cust-address').value.trim(),
-    paymentMethod: document.getElementById('cust-payment').value,
+    orderType: 'Takeaway',
+    address: document.getElementById('cust-address')?.value.trim() || '',
+    paymentMethod: document.getElementById('cust-payment')?.value || 'Tunai',
     paymentStatus: 'Belum Dibayar',
-    notes: document.getElementById('cust-notes').value.trim(),
+    notes: document.getElementById('cust-notes')?.value.trim() || '',
     items: structuredClone(state.cart),
     total: state.cart.reduce((sum, i) => sum + i.price * i.qty, 0),
     status: 'Menunggu Konfirmasi',
@@ -385,7 +392,7 @@ async function processCheckout(e) {
   saveJson(STORAGE_KEYS.CART, state.cart);
   updateCartBadge();
   renderCartItems();
-  document.getElementById('checkout-form').reset();
+  document.getElementById('checkout-form')?.reset();
   updateCheckoutGateUi();
   toggleCustAddressField();
   closeCartDrawer();
@@ -424,11 +431,11 @@ function openCustomerHistoryModal(prefillFilter = '') {
   if (input && prefillFilter) input.value = prefillFilter;
   else if (input && !input.value && isCustomerRegisteredLoggedIn()) input.value = state.customerSession.phone;
   renderCustomerHistory();
-  document.getElementById('customer-history-modal').classList.remove('hidden');
+  document.getElementById('customer-history-modal')?.classList.remove('hidden');
 }
 
 function closeCustomerHistoryModal() {
-  document.getElementById('customer-history-modal').classList.add('hidden');
+  document.getElementById('customer-history-modal')?.classList.add('hidden');
 }
 
 function renderOrderStepProgress(status) {
@@ -494,7 +501,7 @@ function renderCustomerHistory() {
           ${(!isPaid && !isTerminal) ? `<div><strong>Batas Waktu Bayar:</strong> Maksimal 5 menit dari checkout (sisa waktu: <span class="font-mono font-bold">${mm}:${ss}</span>). Jika melewati batas waktu dan belum dibayar, order otomatis cancel.</div>` : ''}
           ${o.cancelReason ? `<div class="text-rose-700 font-semibold">Catatan: ${escapeHtml(o.cancelReason)}</div>` : ''}
         </div>
-        <p class="text-xs text-stone-700"><strong>${escapeHtml(o.customerName)}</strong> (${escapeHtml(o.customerPhone)}) • ${escapeHtml(o.orderType)} ${o.address ? '— ' + escapeHtml(o.address) : ''} • ${escapeHtml(o.paymentMethod || 'Tunai')}</p>
+        <p class="text-xs text-stone-700"><strong>${escapeHtml(o.customerName)}</strong> (${escapeHtml(o.customerPhone)}) • Takeaway • ${escapeHtml(o.paymentMethod || 'Tunai')}</p>
         ${renderOrderStepProgress(o.status)}
         <ul class="text-xs text-stone-600 list-disc list-inside">
           ${(o.items || []).map(i => `<li>${escapeHtml(i.name)} x${i.qty} (${formatRupiah(i.price * i.qty)})</li>`).join('')}
@@ -529,8 +536,8 @@ function openReceiptModal(orderId) {
       <div>No. Order : <strong>${escapeHtml(order.id)}</strong></div>
       <div>Tanggal   : ${escapeHtml(new Date(order.createdAt).toLocaleString('id-ID'))}</div>
       <div>Pelanggan : ${escapeHtml(order.customerName)} (${escapeHtml(order.customerPhone || '-')})</div>
-      <div>Tipe      : ${escapeHtml(order.orderType)} ${order.address ? '(' + escapeHtml(order.address) + ')' : ''}</div>
-      <div>Bayar     : ${escapeHtml(order.paymentMethod || 'Kasir')} [${escapeHtml(order.paymentStatus || 'Belum Dibayar')}]</div>
+      <div>Tipe      : Takeaway</div>
+      <div>Bayar     : ${escapeHtml(order.paymentMethod || 'Tunai')} [${escapeHtml(order.paymentStatus || 'Belum Dibayar')}]</div>
       <div>Status    : ${escapeHtml(order.status)}</div>
     </div>
     <div class="space-y-1 border-b border-dashed border-stone-400 pb-2">
@@ -546,11 +553,11 @@ function openReceiptModal(orderId) {
     </div>
   `;
 
-  document.getElementById('receipt-modal').classList.remove('hidden');
+  document.getElementById('receipt-modal')?.classList.remove('hidden');
 }
 
 function closeReceiptModal() {
-  document.getElementById('receipt-modal').classList.add('hidden');
+  document.getElementById('receipt-modal')?.classList.add('hidden');
 }
 
 function renderCheckoutPaymentInfo() {

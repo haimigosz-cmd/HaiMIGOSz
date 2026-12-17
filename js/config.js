@@ -63,7 +63,6 @@ const ORDER_FLOW_STEPS = [
   'Selesai'
 ];
 
-// Batas waktu pembayaran otomatis batal: 5 menit
 const CHECKOUT_TIMEOUT_MS = 5 * 60 * 1000;
 
 const state = {
