@@ -9,7 +9,19 @@ function initApp() {
   if (!Array.isArray(state.settings.staffAccounts) || !state.settings.staffAccounts.length) {
     state.settings.staffAccounts = structuredClone(DEFAULT_SETTINGS.staffAccounts);
   }
-  state.cloud = { ...structuredClone(DEFAULT_CLOUD), ...loadJson(STORAGE_KEYS.CLOUD, DEFAULT_CLOUD) };
+
+  const savedCloud = loadJson(STORAGE_KEYS.CLOUD, DEFAULT_CLOUD);
+  state.cloud = {
+    ...structuredClone(DEFAULT_CLOUD),
+    ...savedCloud,
+    // Pastikan selalu memakai URL & ID dari DEFAULT_CLOUD jika memori lokal kosong
+    webhookUrl: savedCloud?.webhookUrl || DEFAULT_CLOUD.webhookUrl,
+    spreadsheetId: savedCloud?.spreadsheetId || DEFAULT_CLOUD.spreadsheetId,
+    folderId: savedCloud?.folderId || DEFAULT_CLOUD.folderId,
+    connected: Boolean(savedCloud?.webhookUrl || DEFAULT_CLOUD.webhookUrl)
+  };
+  saveJson(STORAGE_KEYS.CLOUD, state.cloud);
+
   state.cart = loadJson(STORAGE_KEYS.CART, []);
 
   applySettingsToUi();
@@ -27,11 +39,25 @@ function initApp() {
 
 window.addEventListener('DOMContentLoaded', () => {
   initApp();
-  enforceTwoMinuteCheckoutExpiry();
-  setInterval(() => {
+  if (typeof enforceTwoMinuteCheckoutExpiry === 'function') {
     enforceTwoMinuteCheckoutExpiry();
+  }
+  setInterval(() => {
+    if (typeof enforceTwoMinuteCheckoutExpiry === 'function') {
+      enforceTwoMinuteCheckoutExpiry();
+    }
     if (!document.getElementById('customer-history-modal')?.classList.contains('hidden')) {
-      renderCustomerHistory();
+      renderCustomerHistory(); document.title = 'HaiMIGOSz';
+  document.querySelectorAll('*').forEach((el) => {
+    if (el.children.length === 0 && el.textContent) {
+      if (/Pemesanan\s*&\s*Manajemen\s*Kuliner\s*Terintegrasi|\(v13\)/i.test(el.textContent)) {
+        el.textContent = el.textContent
+          .replace(/\s*[—–-]?\s*Pemesanan\s*&\s*Manajemen\s*Kuliner\s*Terintegrasi\s*(\(v\d+\))?/gi, '')
+          .replace(/\s*\(v13\)/gi, '')
+          .trim();
+      }
+    }
+  });
     }
   }, 1000);
 });
