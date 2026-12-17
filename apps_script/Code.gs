@@ -156,7 +156,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
 
   try {
-    lock.waitLock(15000); // Mencegah data tertimpa saat order masuk bersamaan
+    lock.waitLock(15000);
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     const body = JSON.parse(raw);
     const action = body.action || params.action || '';
@@ -174,9 +174,8 @@ function doPost(e) {
       return buildResponse_({
         ok: true,
         fileId: fileId,
-        // Format thumbnail agar foto menu & bukti bayar pasti tampil di browser
-        viewUrl: 'https://google.com' + fileId + '&sz=w1000',
-        previewUrl: 'https://google.com' + fileId + '/preview'
+        viewUrl: 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1000',
+        previewUrl: 'https://drive.google.com/file/d/' + fileId + '/preview'
       }, callback);
     }
 
