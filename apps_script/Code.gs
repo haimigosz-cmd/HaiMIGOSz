@@ -66,7 +66,7 @@ function readSheetObjects_(ss, name) {
           try { val = JSON.parse(trimmed); } catch (e) {}
         }
       }
-      if (h === 'available' || h === 'lockedAfterCheckout' || h === 'syncedToCloud') {
+      if (h === 'available' || h === 'lockedAfterCheckout' || h === 'syncedToCloud' || h === 'cancelNoticeShownToCustomer') {
         val = (val === true || String(val).toLowerCase() === 'true');
       }
       if (h === 'price' || h === 'total') {
@@ -153,8 +153,10 @@ function doGet(e) {
 function doPost(e) {
   const params = (e && e.parameter) ? e.parameter : {};
   const callback = params.callback || '';
+  const lock = LockService.getScriptLock();
 
   try {
+    lock.waitLock(15000); // Mencegah data tertimpa saat order masuk bersamaan
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     const body = JSON.parse(raw);
     const action = body.action || params.action || '';
@@ -172,8 +174,9 @@ function doPost(e) {
       return buildResponse_({
         ok: true,
         fileId: fileId,
-        viewUrl: 'https://drive.google.com/uc?export=view&id=' + fileId,
-        previewUrl: 'https://drive.google.com/file/d/' + fileId + '/preview'
+        // Format thumbnail agar foto menu & bukti bayar pasti tampil di browser
+        viewUrl: 'https://google.com' + fileId + '&sz=w1000',
+        previewUrl: 'https://google.com' + fileId + '/preview'
       }, callback);
     }
 
@@ -188,13 +191,15 @@ function doPost(e) {
       }, callback);
     }
 
+    const ORDER_HEADERS = [
+      'id', 'createdAt', 'checkoutExpiresAt', 'lockedAfterCheckout',
+      'customerName', 'customerPhone', 'orderType', 'address',
+      'paymentMethod', 'paymentStatus', 'notes', 'items', 'total',
+      'status', 'cancelReason', 'cancelNoticeShownToCustomer', 'syncedToCloud'
+    ];
+
     if (action === 'upsert_order' && body.order) {
-      upsertSingleRow_(ss, SHEET_NAMES.ORDERS, [
-        'id', 'createdAt', 'checkoutExpiresAt', 'lockedAfterCheckout',
-        'customerName', 'customerPhone', 'orderType', 'address',
-        'paymentMethod', 'paymentStatus', 'notes', 'items', 'total',
-        'status', 'cancelReason', 'syncedToCloud'
-      ], 'id', body.order);
+      upsertSingleRow_(ss, SHEET_NAMES.ORDERS, ORDER_HEADERS, 'id', body.order);
       return buildResponse_({ ok: true, id: body.order.id }, callback);
     }
 
@@ -210,12 +215,7 @@ function doPost(e) {
         writeSheetObjects_(ss, SHEET_NAMES.MENUS, ['id', 'name', 'category', 'price', 'available', 'image'], body.menus);
       }
       if (Array.isArray(body.orders)) {
-        writeSheetObjects_(ss, SHEET_NAMES.ORDERS, [
-          'id', 'createdAt', 'checkoutExpiresAt', 'lockedAfterCheckout',
-          'customerName', 'customerPhone', 'orderType', 'address',
-          'paymentMethod', 'paymentStatus', 'notes', 'items', 'total',
-          'status', 'cancelReason', 'syncedToCloud'
-        ], body.orders);
+        writeSheetObjects_(ss, SHEET_NAMES.ORDERS, ORDER_HEADERS, body.orders);
       }
       if (Array.isArray(body.promos)) {
         writeSheetObjects_(ss, SHEET_NAMES.PROMOS, ['id', 'title', 'url'], body.promos);
@@ -234,5 +234,7 @@ function doPost(e) {
     return buildResponse_({ ok: false, error: 'Action POST tidak dikenal: ' + action }, callback);
   } catch (err) {
     return buildResponse_({ ok: false, error: String(err.message || err) }, callback);
+  } finally {
+    lock.releaseLock();
   }
 }
