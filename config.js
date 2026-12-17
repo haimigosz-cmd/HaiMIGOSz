@@ -22,10 +22,10 @@ const DEFAULT_PROMOS = [
 ];
 
 const DEFAULT_SETTINGS = {
-  storeName: 'HaiMIGOSz Culinary',
+  storeName: 'HaiMIGOSz',
   regularOrderOpen: true,
-  footerInfo: 'Jl. Kuliner Nusantara No. 88 • Layanan Dine-In, Takeaway & Delivery',
-  announcement: 'Pilih menu favorit, pantau status pesanan secara real-time, dan nikmati layanan kasir serta manajemen cloud yang rapi.',
+  footerInfo: 'Jl. Kuliner Nusantara No. 88 • Layanan Takeaway',
+  announcement: 'Pilih menu favorit, pantau status pesanan secara real-time, dan nikmati kemudahan pesan makanan langsung dari genggamanmu.',
   gmailAddress: 'haimigosz@gmail.com',
   googleDriveUrl: '',
   bankName: 'BCA',
@@ -33,7 +33,7 @@ const DEFAULT_SETTINGS = {
   bankAccountHolder: '',
   qrisId: '',
   qrisImageUrl: '',
-  showQrisAtCheckout: true,
+  showQrisAtCheckout: false,
   staffWhatsapp: '6281234567890',
   waWebhookUrl: '',
   waAutoSend: true,
@@ -49,10 +49,10 @@ const DEFAULT_CUSTOMERS = [
 ];
 
 const DEFAULT_CLOUD = {
-  connected: false,
-  webhookUrl: '',
-  spreadsheetId: '',
-  folderId: '',
+  connected: true,
+  webhookUrl: 'https://script.google.com/macros/s/AKfycbx69XfVT_mhI4saG2xUL3c6l4sdTcJdszFaR1vw7gkGpcfvZ_0HdsVbvvEaLO3xYMV6dA/exec',
+  spreadsheetId: '1a5JBfI6iQ6wznYbworEinVN9TmSzuiEQEgmHaPhAmho',
+  folderId: '1fVo0HBqdwmsha11u7tJxrPFLxQkEJ2SH',
   lastSync: null
 };
 
@@ -63,7 +63,8 @@ const ORDER_FLOW_STEPS = [
   'Selesai'
 ];
 
-const CHECKOUT_TIMEOUT_MS = 2 * 60 * 1000;
+// Batas waktu pembayaran otomatis batal: 5 menit
+const CHECKOUT_TIMEOUT_MS = 5 * 60 * 1000;
 
 const state = {
   menus: [],
