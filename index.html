@@ -187,7 +187,7 @@
             <input type="number" id="menu-price-input" required placeholder="Harga (Rp)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
           </div>
           <div class="grid sm:grid-cols-2 gap-3 items-center">
-            <input type="url" id="menu-img-input" placeholder="Link Foto Menu (atau upload ke Drive)" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            <input type="url" id="menu-img-input" placeholder="Link Foto Menu" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
             <div>
               <input type="file" id="menu-img-file" accept="image/*" onchange="handleMenuImageUpload(event)" class="text-xs" />
               <div id="menu-upload-status" class="text-[11px] text-emerald-700 mt-1"></div>
@@ -209,9 +209,9 @@
             Aktifkan QRIS di Halaman Checkout
           </label>
           <div class="grid sm:grid-cols-2 gap-3">
-            <input type="text" id="setting-qris-id" placeholder="Nama / ID Merchant QRIS" class="admin-setting-input border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-            <input type="url" id="setting-qris-image-url" placeholder="Link Gambar QRIS (Google Drive)" class="admin-setting-input border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-            <input type="text" id="setting-staff-wa" placeholder="No. WA Kasir (62812...)" class="admin-setting-input border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            <input type="text" id="setting-qris-id" placeholder="ID Merchant QRIS" class="admin-setting-input border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            <input type="url" id="setting-qris-image-url" placeholder="Link Gambar QRIS" class="admin-setting-input border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            <input type="text" id="setting-staff-wa" placeholder="No. WA Kasir (628...)" class="admin-setting-input border border-slate-300 rounded-lg px-3 py-2 text-xs" />
             <input type="hidden" id="setting-store-name" value="HaiMIGOSz" />
             <input type="hidden" id="setting-footer-info" />
             <input type="hidden" id="setting-announcement" />
@@ -231,10 +231,10 @@
             <h3 class="font-bold text-sm">Koneksi Spreadsheet & Drive</h3>
             <span id="cloud-detail-status" class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Terhubung</span>
           </div>
-          <input type="url" id="cloud-webhook-url" placeholder="URL Web App Apps Script (/exec)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+          <input type="url" id="cloud-webhook-url" placeholder="URL Apps Script (/exec)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
           <div class="grid sm:grid-cols-2 gap-3">
             <input type="text" id="cloud-spreadsheet-id" placeholder="ID Spreadsheet" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-            <input type="text" id="cloud-folder-id" placeholder="ID Folder Google Drive" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            <input type="text" id="cloud-folder-id" placeholder="ID Folder Drive" class="border border-slate-300 rounded-lg px-3 py-2 text-xs" />
           </div>
           <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Simpan & Sync</button>
         </form>
