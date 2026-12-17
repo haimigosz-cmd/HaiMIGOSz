@@ -1,0 +1,325 @@
+/* css/gofood-history.css */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.gf-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 14px 18px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.gf-brand {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  user-select: none;
+}
+
+.gf-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+.gf-cancel-toast {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #be123c;
+  color: #ffffff;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(190, 18, 60, 0.25);
+}
+
+.gf-cancel-toast-close {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.gf-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.gf-panel h2,
+.gf-panel h3 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+}
+
+.gf-menu-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.gf-menu-card:last-child {
+  border-bottom: none;
+}
+
+.gf-menu-name {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.gf-menu-cat {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.gf-menu-price {
+  font-weight: 700;
+  color: #15803d;
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.gf-btn-add,
+.gf-btn-checkout {
+  background: #16a34a;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.gf-btn-checkout {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+}
+
+.gf-btn-checkout:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+.gf-status-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
+}
+
+.gf-status-active {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.gf-status-top,
+.gf-status-main,
+.gf-history-header,
+.gf-history-meta,
+.gf-history-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.gf-status-main {
+  margin-top: 8px;
+}
+
+.gf-status-items {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #334155;
+}
+
+.gf-status-sub {
+  margin: 8px 0 0 0;
+  font-size: 12px;
+  color: #475569;
+}
+
+.gf-badge,
+.gf-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.gf-badge-takeaway,
+.gf-pill-paid {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.gf-badge-draft {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.gf-pill-pending {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.gf-pill-cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.gf-section-label {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.gf-pay-option {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.gf-pay-option.is-selected {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.gf-pay-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gf-pay-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.gf-pay-desc {
+  font-size: 12px;
+  color: #475569;
+  margin-top: 2px;
+  padding-left: 22px;
+}
+
+.gf-qris-box {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px dashed #94a3b8;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.gf-qris-img {
+  max-width: 180px;
+  height: auto;
+  display: block;
+  margin: 0 auto 6px auto;
+}
+
+.gf-inputs {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.gf-inputs input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.gf-history-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.gf-history-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+  background: #ffffff;
+}
+
+.gf-store-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.gf-order-id {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.gf-history-items {
+  margin: 10px 0;
+  font-size: 14px;
+  color: #334155;
+}
+
+.gf-history-divider {
+  border-top: 1px dashed #e2e8f0;
+  margin: 8px 0;
+}
+
+.gf-history-total {
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.gf-history-timer {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #92400e;
+  background: #fffbeb;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.gf-history-cancel {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #991b1b;
+}
+
+.gf-muted,
+.gf-empty-history {
+  font-size: 13px;
+  color: #64748b;
+}

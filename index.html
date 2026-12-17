@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HaiMIGOSz</title>
+  <link rel="stylesheet" href="css/gofood-history.css" />
+</head>
+<body>
+  <header class="gf-header">
+    <div id="store-title" class="gf-brand" data-brand-title>HaiMIGOSz</div>
+  </header>
+
+  <main class="gf-container">
+    <div id="customer-cancel-notice"></div>
+
+    <section class="gf-panel">
+      <div id="order-status-banner"></div>
+    </section>
+
+    <section class="gf-panel">
+      <h2>Daftar Menu</h2>
+      <div id="menu-catalog"></div>
+    </section>
+
+    <section class="gf-panel">
+      <h2>Checkout (Takeaway)</h2>
+      <div id="payment-method-selector"></div>
+      <div class="gf-inputs">
+        <input id="customer-name-input" type="text" placeholder="Nama Pelanggan" />
+        <input id="customer-phone-input" type="tel" placeholder="No. WhatsApp (contoh: 08123456789)" />
+      </div>
+      <button id="btn-checkout-order" type="button" class="gf-btn-checkout" disabled>
+        Buat Pesanan Takeaway
+      </button>
+    </section>
+
+    <section class="gf-panel">
+      <div id="gofood-order-history"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initCustomerOrderController } from './js/customer-order-ui.js';
+
+    const sampleMenus = [
+      { id: 'MN-001', name: 'Ayam Bakar Madu Spesial', category: 'Makanan Utama', price: 25000 },
+      { id: 'MN-002', name: 'Nasi Goreng Kampung HaiMIGOSz', category: 'Makanan Utama', price: 22000 },
+      { id: 'MN-003', name: 'Paket Hemat Bento Box', category: 'Paket Hemat', price: 30000 },
+      { id: 'MN-004', name: 'Es Kopi Susu Gula Aren', category: 'Minuman', price: 15000 }
+    ];
+
+    const appState = {
+      settings: {
+        qrisEnabled: false,
+        qrisImage: ''
+      },
+      currentCustomer: {
+        name: '',
+        phone: ''
+      },
+      cart: [],
+      orders: [],
+      selectedPaymentMethod: 'Tunai'
+    };
+
+    const controller = initCustomerOrderController({
+      state: appState,
+      menus: sampleMenus
+    });
+
+    window.HaiMIGOSzCustomer = controller;
+  </script>
+</body>
+</html>
