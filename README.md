@@ -1,14 +1,10 @@
-# HaiMIGOSz — Versi Baru (POS + Pelanggan + Kasir + Admin)
+# HaiMIGOSz v3 — Server-Backed (Netlify Functions)
 
-Paket aplikasi web modular lengkap yang telah menerapkan seluruh perbaikan:
-
-1. **Header HP responsif:** tombol Keranjang tidak lagi terdorong keluar layar saat pelanggan sudah masuk.
-2. **Batas bayar 2 menit:** hanya berlaku untuk **QRIS / Transfer** yang masih `Menunggu Konfirmasi`. Pesanan **Tunai di Kasir** dan **COD** tidak dibatalkan otomatis.
-3. **Privasi Riwayat Pesanan:** pelanggan hanya melihat dan membatalkan pesanannya sendiri. Pengunjung yang belum masuk tidak dapat membaca pesanan, profil, atau peran siapa pun.
-4. **Aturan COD:** **COD** hanya muncul dan diizinkan untuk layanan **Delivery**.
-5. **Omzet Selesai / Dibayar:** hanya menghitung pesanan yang berstatus **Lunas**.
-6. **Gambar Menu:** state upload foto direset setiap tambah menu baru sehingga tidak pernah memakai gambar menu sebelumnya.
-7. **Hapus & Status Menu/Video:** menggunakan penanda `deleted: true` dan sinkronisasi lokal konsisten sehingga perubahan tidak kembali ke kondisi lama.
-8. **Nomor Pesanan Unik:** menggunakan kombinasi tanggal, urutan, dan kode acak (`HMZ-YYMMDD-0001-XXX`).
-9. **Label & Video Promo:** label `Perlu Konfirmasi` tidak muncul pada pesanan batal, dan petunjuk admin tidak tampil di bagian Video Promo pelanggan.
-10. **PIN aman:** minimal 6 karakter, disimpan dalam hash SHA-256, tidak pernah ditampilkan kembali, dan Admin dapat melakukan reset PIN pelanggan/kasir.
+Perbaikan seluruh masalah di situs Netlify:
+1. **Password/PIN admin tidak di-hardcode di kode situs:** autentikasi dipindah ke `netlify/functions/auth.js` dengan HMAC token & `AUTH_JWT_SECRET`.
+2. **Pesanan lintas perangkat:** pelanggan memesan via `netlify/functions/orders.js` dan kasir melakukan polling `netlify/functions/store.js` (untuk produksi jangka panjang, ganti `globalThis.__HMZ_DB__` dengan Netlify Blobs / database persisten agar tidak reset saat cold start).
+3. **Batas 2 menit khusus QRIS / Transfer:** COD dan pesanan yang sudah `Dikerjakan` / `Lunas` tidak dibatalkan otomatis.
+4. **Privasi riwayat:** endpoint `store.js` hanya mengembalikan pesanan milik pelanggan yang login, dan `0` pesanan untuk pengunjung anonim.
+5. **Omzet hanya Lunas:** `getPaidRevenue()` hanya menghitung `paymentStatus === 'Lunas'`.
+6. **COD khusus Delivery:** divalidasi di UI maupun server (`orders.js`).
+7. **Header HP muat semua tombol:** `.topbar-actions` anti-overflow.
